@@ -1,0 +1,57 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_49",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 110,
+      "description": "Refund to sender uses `msg.sender.send` without checking the returned boolean, allowing silent failure.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 118,
+      "description": "Refund of excess payment uses `msg.sender.send` without checking the return value.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 132,
+      "description": "Payment to the previous monarch is performed with `x013.x014.send` without verifying success.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 174,
+      "description": "Wizard's commission withdrawal uses `x030.send` without checking the result.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 132,
+      "description": "External call to the previous monarch (`send`) occurs before the contract updates its state (pushes history and sets new monarch), enabling a re‑entrancy window.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 45,
+      "description": "Modifier `x021` does not enforce any restriction; the condition only executes an undefined identifier `x004` and does not revert, so functions protected by it are callable by anyone.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 148,
+      "description": "Multiplication `x012 * x008` can overflow the 256‑bit integer range when `x012` grows large, leading to incorrect fee calculation.",
+      "source": null
+    }
+  ],
+  "duration_ms": 26332,
+  "tokens_used": {
+    "prompt_tokens": 1986,
+    "completion_tokens": 3827,
+    "total_tokens": 5813
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        /*\n * @source: https://github.com/kieranelby/x001/blob/v0.4.0/contracts/x001.sol\n * @author: -\n * @vulnerable_at_lines: 110,118,132,174\n */\n\n// A chain-game contract that maintains a 'throne' which agents may pay to rule.\n// See www.kingoftheether.com & https://github.com/kieranelby/x001 .\n// (c) Kieran Elby 2016. All rights reserved.\n// v0.4.0.\n// Inspired by ethereumpyramid.com and the (now-gone?) \"magnificent bitcoin gem\".\n\n// This contract lives on the blockchain at 0xb336a86e2feb1e87a328fcb7dd4d04de3df254d0\n// and was compiled (using optimization) with:\n// Solidity version: 0.2.1-fad2d4df/.-Emscripten/clang/int linked to libethereum\n\n// For future versions it would be nice to ...\n// TODO - enforce time-limit on reign (can contracts do that without external action)?\n// TODO - add a random reset?\n// TODO - add bitcoin bridge so agents can pay in bitcoin?\n// TODO - maybe allow different return payment address?\n\n//added pragma version\npragma solidity ^0.4.0;\n\ncontract x001 {\n\n    struct x002 {\n        // Address to which their x010 will be sent.\n        address x014;\n        // A x017 by which they wish to be known.\n        // NB: Unfortunately \"string\" seems to expose some bugs in web3.\n        string x017;\n        // How much did they pay to become monarch?\n        uint x006;\n        // When did their rule start (based on block.timestamp)?\n        uint x011;\n    }\n\n    // The wizard is the hidden power behind the throne; they\n    // occupy the throne during gaps in succession and collect fees.\n    address x030;\n\n    // Used to ensure only the wizard can do some things.\n    modifier x021 { if (msg.sender == x030) x004; }\n\n    // How much must the first monarch pay?\n    uint constant x024 = 100 finney;\n\n    // The next x006 is calculated from the previous claimFee\n    // by multiplying by claimFeeAdjustNum and dividing by claimFeeAdjustDen -\n    // for example, num=3 and den=2 would cause a 50% increase.\n    uint constant x008 = 3;\n    uint constant x007 = 2;\n\n    // How much of each claimFee goes to the wizard (expressed as a fraction)?\n    // e.g. num=1 and den=100 would deduct 1% for the wizard, leaving 99% as\n    // the x010 fee for the usurped monarch.\n    uint constant x033 = 1;\n    uint constant x032 = 100;\n\n    // How much must an agent pay now to become the monarch?\n    uint public x012;\n\n    // The King (or Queen) of the Ether.\n    x002 public x013;\n\n    // Earliest-first list of previous throne holders.\n    x002[] public x022;\n\n    // Create a new throne, with the creator as wizard and first ruler.\n    // Sets up some hopefully sensible defaults.\n    function x001() {\n        x030 = msg.sender;\n        x012 = x024;\n        x013 = x002(\n            x030,\n            \"[Vacant]\",\n            0,\n            block.timestamp\n        );\n    }\n\n    function x020() constant returns (uint x016) {\n        return x022.length;\n    }\n\n    // Fired when the throne is claimed.\n    // In theory can be used to help build a front-end.\n    event x003(\n        address x027,\n        string x028,\n        uint x018\n    );\n\n    // Fallback function - simple transactions trigger this.\n    // Assume the message data is their desired x017.\n    function() {\n        x009(string(msg.data));\n    }\n\n    // Claim the throne for the given x017 by paying the currentClaimFee.\n    function x009(string x017) {\n\n        uint x029 = msg.value;\n\n        // If they paid too little, reject claim and refund their money.\n        if (x029 < x012) {\n            // <yes> <report> UNCHECKED_LL_CALLS\n            msg.sender.send(x029);\n            return;\n        }\n\n        // If they paid too much, continue with claim but refund the excess.\n        if (x029 > x012) {\n            uint x015 = x029 - x012;\n            // <yes> <report> UNCHECKED_LL_CALLS\n            msg.sender.send(x015);\n            x029 = x029 - x015;\n        }\n\n        // The claim price payment goes to the current monarch as x010\n        // (with a commission held back for the wizard). We let the wizard's\n        // payments accumulate to avoid wasting gas sending small fees.\n\n        uint x031 = (x029 * x033) / x032;\n\n        uint x010 = x029 - x031;\n\n        if (x013.x014 != x030) {\n            // <yes> <report> UNCHECKED_LL_CALLS\n            x013.x014.send(x010);\n        } else {\n            // When the throne is vacant, the fee accumulates for the wizard.\n        }\n\n        // Usurp the current monarch, replacing them with the new one.\n        x022.push(x013);\n        x013 = x002(\n            msg.sender,\n            x017,\n            x029,\n            block.timestamp\n        );\n\n        // Increase the claim fee for next time.\n        // Stop number of trailing decimals getting silly - we round it a bit.\n        uint x023 = x012 * x008 / x007;\n        if (x023 < 10 finney) {\n            x012 = x023;\n        } else if (x023 < 100 finney) {\n            x012 = 100 szabo * (x023 / 100 szabo);\n        } else if (x023 < 1 ether) {\n            x012 = 1 finney * (x023 / 1 finney);\n        } else if (x023 < 10 ether) {\n            x012 = 10 finney * (x023 / 10 finney);\n        } else if (x023 < 100 ether) {\n            x012 = 100 finney * (x023 / 100 finney);\n        } else if (x023 < 1000 ether) {\n            x012 = 1 ether * (x023 / 1 ether);\n        } else if (x023 < 10000 ether) {\n            x012 = 10 ether * (x023 / 10 ether);\n        } else {\n            x012 = x023;\n        }\n\n        // Hail the new monarch!\n        x003(x013.x014, x013.x017, x012);\n    }\n\n    // Used only by the wizard to collect his commission.\n    function x025(uint x005) x021 {\n        // <yes> <report> UNCHECKED_LL_CALLS\n        x030.send(x005);\n    }\n\n    // Used only by the wizard to collect his commission.\n    function x026(address x019) x021 {\n        x030 = x019;\n    }\n\n}\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

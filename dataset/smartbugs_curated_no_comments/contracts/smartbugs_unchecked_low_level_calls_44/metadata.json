@@ -1,0 +1,24 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_44",
+  "dataset": "smartbugs_curated_no_comments",
+  "original_path": "dataset/unchecked_low_level_calls/0xec329ffc97d75fe03428ae155fc7793431487f63.sol",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "lines": [
+        30
+      ],
+      "function": null,
+      "description": "Retorno de chamada low-level nao verificado corretamente."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_27",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 34,
+      "description": "Multiplication of msg.value by 10**18 can overflow uint256, resulting in incorrect token calculation.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 42,
+      "description": "Multiplication of msg.value by 3 may overflow uint256, leading to wrong ether distribution.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 44,
+      "description": "owner2.send is called without checking its boolean return value; a failed send would silently lose ether.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 55,
+      "description": "owner.send is used to withdraw funds without verifying the return value, potentially locking ether if the transfer fails.",
+      "source": null
+    }
+  ],
+  "duration_ms": 9407,
+  "tokens_used": {
+    "prompt_tokens": 868,
+    "completion_tokens": 1760,
+    "total_tokens": 2628
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        \n\n\n\n\n\npragma solidity ^0.4.23;        \n\n\n\n\n\n\n\n\n\n\n\n\n\n   \ncontract Delta {     \n\n\taddress public c = 0xF85A2E95FA30d005F629cBe6c6d2887D979ffF2A; \n\taddress public owner = 0x788c45dd60ae4dbe5055b5ac02384d5dc84677b0;\t\n\taddress public owner2 = 0x0C6561edad2017c01579Fd346a58197ea01A0Cf3;\t\n\tuint public active = 1;\t\n\n\tuint public token_price = 10**18*1/1000; \t\n\n\t\n\tfunction() payable {        \n\t    tokens_buy();        \n\t}\n\n\t\n\n\n    function tokens_buy() payable returns (bool) {         \n        \n        require(active > 0);\n        require(msg.value >= token_price);        \n\n        uint tokens_buy = msg.value*10**18/token_price;\n\n        require(tokens_buy > 0);\n\n        if(!c.call(bytes4(sha3(\"transferFrom(address,address,uint256)\")),owner, msg.sender,tokens_buy)){\n        \treturn false;\n        }\n\n        uint sum2 = msg.value * 3 / 10;           \n        \n        owner2.send(sum2);\n\n        return true;\n      }     \n\n      \n      function withdraw(uint256 _amount) onlyOwner returns (bool result) {\n          uint256 balance;\n          balance = this.balance;\n          if(_amount > 0) balance = _amount;\n          \n          owner.send(balance);\n          return true;\n      }\n\n      \n      function change_token_price(uint256 _token_price) onlyOwner returns (bool result) {\n        token_price = _token_price;\n        return true;\n      }\n\n      \n      function change_active(uint256 _active) onlyOwner returns (bool result) {\n        active = _active;\n        return true;\n      }\n\n      \n    \tmodifier onlyOwner() {\n        if (msg.sender != owner) {\n            throw;\n        }\n        _;\n    }        \t\n\n\n}\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

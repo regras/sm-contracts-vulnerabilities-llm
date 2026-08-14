@@ -1,0 +1,39 @@
+{
+  "contract_id": "smartbugs_reentrancy_08",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 19,
+      "description": "The onlyOwner modifier uses tx.origin for authorization, which can be spoofed via a malicious contract forwarding the call, allowing unauthorized access.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 52,
+      "description": "CashOut sends ether to msg.sender using a low‑level call before updating the user's balance, enabling a re‑entrancy attack where the recipient can recursively call CashOut.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 42,
+      "description": "balances[msg.sender] is increased with += without overflow checks; a large enough total deposit could wrap around the uint value.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 55,
+      "description": "After updating the balance, the contract calls TransferLog.AddMessage, an external call that could revert (e.g., if Log is malicious), causing the entire CashOut transaction to fail and blocking withdrawals.",
+      "source": null
+    }
+  ],
+  "duration_ms": 144093,
+  "tokens_used": {
+    "prompt_tokens": 985,
+    "completion_tokens": 1252,
+    "total_tokens": 2237
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: pragma solidity ^0.4.19;\n8: \n9: contract PrivateDeposit\n10: {\n11:     mapping (address => uint) public balances;\n12:         \n13:     uint public MinDeposit = 1 ether;\n14:     address public owner;\n15:     \n16:     Log TransferLog;\n17:     \n18:     modifier onlyOwner() {\n19:         require(tx.origin == owner);\n20:         _;\n21:     }    \n22:     \n23:     function PrivateDeposit()\n24:     {\n25:         owner = msg.sender;\n26:         TransferLog = new Log();\n27:     }\n28:     \n29:     \n30:     \n31:     function setLog(address _lib) onlyOwner\n32:     {\n33:         TransferLog = Log(_lib);\n34:     }    \n35:     \n36:     function Deposit()\n37:     public\n38:     payable\n39:     {\n40:         if(msg.value >= MinDeposit)\n41:         {\n42:             balances[msg.sender]+=msg.value;\n43:             TransferLog.AddMessage(msg.sender,msg.value,\"Deposit\");\n44:         }\n45:     }\n46:     \n47:     function CashOut(uint _am)\n48:     {\n49:         if(_am<=balances[msg.sender])\n50:         {            \n51:             \n52:             if(msg.sender.call.value(_am)())\n53:             {\n54:                 balances[msg.sender]-=_am;\n55:                 TransferLog.AddMessage(msg.sender,_am,\"CashOut\");\n56:             }\n57:         }\n58:     }\n59:     \n60:     function() public payable{}    \n61:     \n62: }\n63: \n64: contract Log \n65: {\n66:    \n67:     struct Message\n68:     {\n69:         address Sender;\n70:         string  Data;\n71:         uint Val;\n72:         uint  Time;\n73:     }\n74:     \n75:     Message[] public History;\n76:     \n77:     Message LastMsg;\n78:     \n79:     function AddMessage(address _adr,uint _val,string _data)\n80:     public\n81:     {\n82:         LastMsg.Sender = _adr;\n83:         LastMsg.Time = now;\n84:         LastMsg.Val = _val;\n85:         LastMsg.Data = _data;\n86:         History.push(LastMsg);\n87:     }\n88: }\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

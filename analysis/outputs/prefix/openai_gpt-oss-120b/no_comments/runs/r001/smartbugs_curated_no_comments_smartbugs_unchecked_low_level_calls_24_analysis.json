@@ -1,0 +1,81 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_24",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 126,
+      "description": "requestCnt++ can overflow the uint64 request counter after 2^64 requests, leading to ID reuse and state corruption.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 127,
+      "description": "unrespondedCnt++ can overflow the uint64 counter, breaking the logic that checks for pending requests.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 74,
+      "description": "MIN_FEE = price * minGas may overflow the 256‑bit uint when price or minGas are large, resulting in an incorrect (too low) fee.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 76,
+      "description": "CANCELLATION_FEE = price * cancellationGas can overflow, allowing the cancellation fee to wrap to a small value.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 162,
+      "description": "SGX_ADDRESS.send(CANCELLATION_FEE) ignores the boolean return value, so a failed send is not detected.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 180,
+      "description": "requests[requestId].requester.call.gas(2300).value(fee)() does not check the call's success, potentially losing ether on failure.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 192,
+      "description": "requests[requestId].callbackAddr.call.gas(callbackGas)(...) ignores the return value, so a failed callback is silent.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 107,
+      "description": "externalCallFlag is set to true before msg.sender.call; if the call throws, the flag is never reset, permanently blocking further requests.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 118,
+      "description": "Same pattern as above: externalCallFlag is set before refunding the sender; a failing call leaves the flag true and locks the contract.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 178,
+      "description": "externalCallFlag is set before calling the requester; a revert in that call prevents the flag from being cleared, disabling future deliveries.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 190,
+      "description": "externalCallFlag is set before invoking the user‑provided callback; if the callback reverts, the flag stays true and blocks all subsequent operations.",
+      "source": null
+    }
+  ],
+  "duration_ms": 24879,
+  "tokens_used": {
+    "prompt_tokens": 2456,
+    "completion_tokens": 3282,
+    "total_tokens": 5738
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: pragma solidity ^0.4.9;\n8: \n9: contract TownCrier {\n10:     struct Request { \n11:         address requester; \n12:         uint fee; \n13:         address callbackAddr; \n14:         bytes4 callbackFID; \n15:         bytes32 paramsHash; \n16:     }\n17:    \n18:     event Upgrade(address newAddr);\n19:     event Reset(uint gas_price, uint min_fee, uint cancellation_fee); \n20:     event RequestInfo(uint64 id, uint8 requestType, address requester, uint fee, address callbackAddr, bytes32 paramsHash, uint timestamp, bytes32[] requestData); \n21:     event DeliverInfo(uint64 requestId, uint fee, uint gasPrice, uint gasLeft, uint callbackGas, bytes32 paramsHash, uint64 error, bytes32 respData); \n22:     event Cancel(uint64 requestId, address canceller, address requester, uint fee, int flag); \n23: \n24:     address public constant SGX_ADDRESS = 0x18513702cCd928F2A3eb63d900aDf03c9cc81593;\n25: \n26:     uint public GAS_PRICE = 5 * 10**10;\n27:     uint public MIN_FEE = 30000 * GAS_PRICE; \n28:     uint public CANCELLATION_FEE = 25000 * GAS_PRICE; \n29: \n30:     uint public constant CANCELLED_FEE_FLAG = 1;\n31:     uint public constant DELIVERED_FEE_FLAG = 0;\n32:     int public constant FAIL_FLAG = -2 ** 250;\n33:     int public constant SUCCESS_FLAG = 1;\n34: \n35:     bool public killswitch;\n36: \n37:     bool public externalCallFlag;\n38: \n39:     uint64 public requestCnt;\n40:     uint64 public unrespondedCnt;\n41:     Request[2**64] public requests;\n42: \n43:     int public newVersion = 0;\n44: \n45:     \n46:     \n47:     \n48:     \n49:     function () {}\n50: \n51:     function TownCrier() public {\n52:         \n53:         \n54:         \n55:         \n56:         requestCnt = 1;\n57:         requests[0].requester = msg.sender;\n58:         killswitch = false;\n59:         unrespondedCnt = 0;\n60:         externalCallFlag = false;\n61:     }\n62: \n63:     function upgrade(address newAddr) {\n64:         if (msg.sender == requests[0].requester && unrespondedCnt == 0) {\n65:             newVersion = -int(newAddr);\n66:             killswitch = true;\n67:             Upgrade(newAddr);\n68:         }\n69:     }\n70: \n71:     function reset(uint price, uint minGas, uint cancellationGas) public {\n72:         if (msg.sender == requests[0].requester && unrespondedCnt == 0) {\n73:             GAS_PRICE = price;\n74:             MIN_FEE = price * minGas;\n75:             CANCELLATION_FEE = price * cancellationGas;\n76:             Reset(GAS_PRICE, MIN_FEE, CANCELLATION_FEE);\n77:         }\n78:     }\n79: \n80:     function suspend() public {\n81:         if (msg.sender == requests[0].requester) {\n82:             killswitch = true;\n83:         }\n84:     }\n85: \n86:     function restart() public {\n87:         if (msg.sender == requests[0].requester && newVersion == 0) {\n88:             killswitch = false;\n89:         }\n90:     }\n91: \n92:     function withdraw() public {\n93:         if (msg.sender == requests[0].requester && unrespondedCnt == 0) {\n94:             if (!requests[0].requester.call.value(this.balance)()) {\n95:                 throw;\n96:             }\n97:         }\n98:     }\n99: \n100:     function request(uint8 requestType, address callbackAddr, bytes4 callbackFID, uint timestamp, bytes32[] requestData) public payable returns (int) {\n101:         if (externalCallFlag) {\n102:             throw;\n103:         }\n104: \n105:         if (killswitch) {\n106:             externalCallFlag = true;\n107:             if (!msg.sender.call.value(msg.value)()) {\n108:                 throw;\n109:             }\n110:             externalCallFlag = false;\n111:             return newVersion;\n112:         }\n113: \n114:         if (msg.value < MIN_FEE) {\n115:             externalCallFlag = true;\n116:             \n117:             \n118:             if (!msg.sender.call.value(msg.value)()) {\n119:                 throw;\n120:             }\n121:             externalCallFlag = false;\n122:             return FAIL_FLAG;\n123:         } else {\n124:             \n125:             uint64 requestId = requestCnt;\n126:             requestCnt++;\n127:             unrespondedCnt++;\n128: \n129:             bytes32 paramsHash = sha3(requestType, requestData);\n130:             requests[requestId].requester = msg.sender;\n131:             requests[requestId].fee = msg.value;\n132:             requests[requestId].callbackAddr = callbackAddr;\n133:             requests[requestId].callbackFID = callbackFID;\n134:             requests[requestId].paramsHash = paramsHash;\n135: \n136:             \n137:             RequestInfo(requestId, requestType, msg.sender, msg.value, callbackAddr, paramsHash, timestamp, requestData);\n138:             return requestId;\n139:         }\n140:     }\n141: \n142:     function deliver(uint64 requestId, bytes32 paramsHash, uint64 error, bytes32 respData) public {\n143:         if (msg.sender != SGX_ADDRESS ||\n144:                 requestId <= 0 ||\n145:                 requests[requestId].requester == 0 ||\n146:                 requests[requestId].fee == DELIVERED_FEE_FLAG) {\n147:             \n148:             \n149:             return;\n150:         }\n151: \n152:         uint fee = requests[requestId].fee;\n153:         if (requests[requestId].paramsHash != paramsHash) {\n154:             \n155:             \n156:             return;\n157:         } else if (fee == CANCELLED_FEE_FLAG) {\n158:             \n159:             \n160:             \n161:             \n162:             SGX_ADDRESS.send(CANCELLATION_FEE);\n163:             requests[requestId].fee = DELIVERED_FEE_FLAG;\n164:             unrespondedCnt--;\n165:             return;\n166:         }\n167: \n168:         requests[requestId].fee = DELIVERED_FEE_FLAG;\n169:         unrespondedCnt--;\n170: \n171:         if (error < 2) {\n172:             \n173:             \n174:             \n175:             SGX_ADDRESS.send(fee);         \n176:         } else {\n177:             \n178:             externalCallFlag = true;\n179:             \n180:             requests[requestId].requester.call.gas(2300).value(fee)();\n181:             externalCallFlag = false;\n182:         }\n183: \n184:         uint callbackGas = (fee - MIN_FEE) / tx.gasprice; \n185:         DeliverInfo(requestId, fee, tx.gasprice, msg.gas, callbackGas, paramsHash, error, respData); \n186:         if (callbackGas > msg.gas - 5000) {\n187:             callbackGas = msg.gas - 5000;\n188:         }\n189:         \n190:         externalCallFlag = true;\n191:         \n192:         requests[requestId].callbackAddr.call.gas(callbackGas)(requests[requestId].callbackFID, requestId, error, respData); \n193:         externalCallFlag = false;\n194:     }\n195: \n196:     function cancel(uint64 requestId) public returns (int) {\n197:         if (externalCallFlag) {\n198:             throw;\n199:         }\n200: \n201:         if (killswitch) {\n202:             return 0;\n203:         }\n204: \n205:         uint fee = requests[requestId].fee;\n206:         if (requests[requestId].requester == msg.sender && fee >= CANCELLATION_FEE) {\n207:             \n208:             \n209:             requests[requestId].fee = CANCELLED_FEE_FLAG;\n210:             externalCallFlag = true;\n211:             if (!msg.sender.call.value(fee - CANCELLATION_FEE)()) {\n212:                 throw;\n213:             }\n214:             externalCallFlag = false;\n215:             Cancel(requestId, msg.sender, requests[requestId].requester, requests[requestId].fee, 1);\n216:             return SUCCESS_FLAG;\n217:         } else {\n218:             Cancel(requestId, msg.sender, requests[requestId].requester, fee, -1);\n219:             return FAIL_FLAG;\n220:         }\n221:     }\n222: }\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

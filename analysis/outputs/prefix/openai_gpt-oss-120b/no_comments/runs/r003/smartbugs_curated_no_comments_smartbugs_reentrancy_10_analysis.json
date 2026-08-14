@@ -1,0 +1,33 @@
+{
+  "contract_id": "smartbugs_reentrancy_10",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 29,
+      "description": "Addition to balances can overflow without checks, allowing wrap‑around of the stored balance.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 41,
+      "description": "External call to msg.sender is made before state update, enabling a malicious recipient to re‑enter CashOut and drain funds.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 75,
+      "description": "Unbounded push to History array can grow indefinitely, eventually causing out‑of‑gas and blocking further contract operations.",
+      "source": null
+    }
+  ],
+  "duration_ms": 42039,
+  "tokens_used": {
+    "prompt_tokens": 922,
+    "completion_tokens": 1558,
+    "total_tokens": 2480
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6:  \n7: pragma solidity ^0.4.19;\n8: \n9: contract ETH_VAULT\n10: {\n11:     mapping (address => uint) public balances;\n12:     \n13:     Log TransferLog;\n14:     \n15:     uint public MinDeposit = 1 ether;\n16:     \n17:     function ETH_VAULT(address _log)\n18:     public \n19:     {\n20:         TransferLog = Log(_log);\n21:     }\n22:     \n23:     function Deposit()\n24:     public\n25:     payable\n26:     {\n27:         if(msg.value > MinDeposit)\n28:         {\n29:             balances[msg.sender]+=msg.value;\n30:             TransferLog.AddMessage(msg.sender,msg.value,\"Deposit\");\n31:         }\n32:     }\n33:     \n34:     function CashOut(uint _am)\n35:     public\n36:     payable\n37:     {\n38:         if(_am<=balances[msg.sender])\n39:         {\n40:             \n41:             if(msg.sender.call.value(_am)())\n42:             {\n43:                 balances[msg.sender]-=_am;\n44:                 TransferLog.AddMessage(msg.sender,_am,\"CashOut\");\n45:             }\n46:         }\n47:     }\n48:     \n49:     function() public payable{}    \n50:     \n51: }\n52: \n53: contract Log \n54: {\n55:    \n56:     struct Message\n57:     {\n58:         address Sender;\n59:         string  Data;\n60:         uint Val;\n61:         uint  Time;\n62:     }\n63:     \n64:     Message[] public History;\n65:     \n66:     Message LastMsg;\n67:     \n68:     function AddMessage(address _adr,uint _val,string _data)\n69:     public\n70:     {\n71:         LastMsg.Sender = _adr;\n72:         LastMsg.Time = now;\n73:         LastMsg.Val = _val;\n74:         LastMsg.Data = _data;\n75:         History.push(LastMsg);\n76:     }\n77: }\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

@@ -1,0 +1,29 @@
+{
+  "contract_id": "smartbugs_access_control_01",
+  "dataset_id": "smartbugs_curated_no_comments_renamed",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 27,
+      "description": "Public function x013 can be called by anyone; it performs a delegatecall and then transfers ether to msg.sender without any authorization check, allowing unauthorized withdrawals.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 28,
+      "description": "x014 is incremented with `x014 += 1` without overflow protection; in Solidity 0.4.22 overflow wraps, so after 2^256 calls the counter can wrap around.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 58,
+      "description": "Function x007 computes a Fibonacci sequence recursively without limits, causing exponential gas usage and possible out‑of‑gas reverts, leading to a denial‑of‑service.",
+      "source": null
+    }
+  ],
+  "duration_ms": 14228,
+  "tokens_used": null,
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        \n\n\n\n\n\n\npragma solidity ^0.4.22;\n\ncontract x001 {\n\n    address public x008;\n    \n    uint public x005;\n    \n    uint public x012 = 3;\n    uint public x014;\n    \n    bytes4 constant x006 = bytes4(sha3(\"x010(uint256)\"));\n\n    \n    constructor(address x003) public payable {\n        x008 = x003;\n    }\n\n    function x013() {\n        x014 += 1;\n        \n        \n        \n        require(x008.delegatecall(x006, x014));\n        msg.sender.transfer(x005 * 1 ether);\n    }\n\n    \n    function() public {\n        \n        require(x008.delegatecall(msg.data));\n    }\n}\n\n\ncontract x002 {\n    \n    uint public x012;\n    uint public x005;\n\n    \n    function x011(uint x004) public {\n        x012 = x004;\n    }\n\n    function x010(uint x009) public {\n        x005 = x007(x009);\n    }\n\n    function x007(uint x009) internal returns (uint) {\n        if (x009 == 0) return x012;\n        else if (x009 == 1) return x012 + 1;\n        else return x007(x009 - 1) + x007(x009 - 2);\n    }\n}\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

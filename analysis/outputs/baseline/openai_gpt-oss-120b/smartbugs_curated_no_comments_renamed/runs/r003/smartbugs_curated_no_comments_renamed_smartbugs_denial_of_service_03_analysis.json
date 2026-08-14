@@ -1,0 +1,51 @@
+{
+  "contract_id": "smartbugs_denial_of_service_03",
+  "dataset_id": "smartbugs_curated_no_comments_renamed",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 12,
+      "description": "Public function x008 allows any caller to write arbitrary values into the contract storage without any authorization check.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 24,
+      "description": "Public function x003 can be called by anyone to reset the internal counter x009 after a simple require, lacking proper access restriction.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 30,
+      "description": "Public function x004 can be invoked by any address to delete the stored array and reset x009, with no authorization.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 18,
+      "description": "x002.length += 1 can overflow the array length in Solidity 0.4.25 where arithmetic is unchecked, potentially corrupting storage.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 20,
+      "description": "x009++ may overflow the uint counter, wrapping around and causing out‑of‑bounds writes to the array.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 16,
+      "description": "The for‑loop iterates up to the user‑controlled parameter x010, which can be set arbitrarily large, leading to out‑of‑gas failures and blocking contract execution.",
+      "source": null
+    }
+  ],
+  "duration_ms": 18515,
+  "tokens_used": {
+    "prompt_tokens": 639,
+    "completion_tokens": 2569,
+    "total_tokens": 3208
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        \n\n\n\n\n\npragma solidity ^0.4.25;\n\ncontract x001 {\n\n    uint x009 = 0;\n    uint[] x002;\n\n    function x008(uint value,uint x010) public {\n\n        \n        \n        for(uint x007=0;x007<x010;x007++) {\n            if(x009 == x002.length) {\n                x002.length += 1;\n            }\n            x002[x009++] = value;\n        }\n    }\n\n    function x003() public {\n        require(x009>1500);\n        x009 = 0;\n    }\n\n    \n    function x004() public {\n\n        \n        require(x009>1500);\n        x002 = new uint[](0);\n        x009 = 0;\n    }\n\n    function x005() public view returns(uint) {\n        return x009;\n    }\n\n    function x006() public view returns(uint) {\n        return x002.length;\n    }\n}\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

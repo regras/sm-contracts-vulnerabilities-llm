@@ -1,0 +1,48 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_49",
+  "dataset": "smartbugs_curated_no_comments",
+  "original_path": "dataset/unchecked_low_level_calls/king_of_the_ether_throne.sol",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "lines": [
+        110
+      ],
+      "function": null,
+      "description": "Retorno de chamada low-level nao verificado corretamente."
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "lines": [
+        118
+      ],
+      "function": null,
+      "description": "Retorno de chamada low-level nao verificado corretamente."
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "lines": [
+        132
+      ],
+      "function": null,
+      "description": "Retorno de chamada low-level nao verificado corretamente."
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "lines": [
+        174
+      ],
+      "function": null,
+      "description": "Retorno de chamada low-level nao verificado corretamente."
+    }
+  ],
+  "num_vulnerabilities": 4,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

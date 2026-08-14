@@ -1,0 +1,51 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_25",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 44,
+      "description": "Low‑level call to external token contract does not check the return value, allowing silent failure.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 97,
+      "description": "Low‑level call to arbitrary address does not check the return value, enabling loss of ether on failure.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 97,
+      "description": "External call is made before updating the holder's balance, allowing a malicious callee to re‑enter and withdraw repeatedly.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 72,
+      "description": "Addition to Holders mapping can overflow because Solidity 0.4.18 lacks built‑in overflow checks.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 64,
+      "description": "Fallback function forwards all ether to Deposit(), which ignores amounts below MinDeposit, causing ether to become permanently locked.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 32,
+      "description": "onlyOwner modifier silently skips function body when caller is not owner instead of reverting, leading to confusing authorization behavior.",
+      "source": null
+    }
+  ],
+  "duration_ms": 19378,
+  "tokens_used": {
+    "prompt_tokens": 1089,
+    "completion_tokens": 2733,
+    "total_tokens": 3822
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: pragma solidity ^0.4.18;\n8: \n9: contract Ownable\n10: {\n11:     address newOwner;\n12:     address owner = msg.sender;\n13:     \n14:     function changeOwner(address addr)\n15:     public\n16:     onlyOwner\n17:     {\n18:         newOwner = addr;\n19:     }\n20:     \n21:     function confirmOwner() \n22:     public\n23:     {\n24:         if(msg.sender==newOwner)\n25:         {\n26:             owner=newOwner;\n27:         }\n28:     }\n29:     \n30:     modifier onlyOwner\n31:     {\n32:         if(owner == msg.sender)_;\n33:     }\n34: }\n35: \n36: contract Token is Ownable\n37: {\n38:     address owner = msg.sender;\n39:     function WithdrawToken(address token, uint256 amount,address to)\n40:     public \n41:     onlyOwner\n42:     {\n43:         \n44:         token.call(bytes4(sha3(\"transfer(address,uint256)\")),to,amount); \n45:     }\n46: }\n47: \n48: contract TokenBank is Token\n49: {\n50:     uint public MinDeposit;\n51:     mapping (address => uint) public Holders;\n52:     \n53:      \n54:     function initTokenBank()\n55:     public\n56:     {\n57:         owner = msg.sender;\n58:         MinDeposit = 1 ether;\n59:     }\n60:     \n61:     function()\n62:     payable\n63:     {\n64:         Deposit();\n65:     }\n66:    \n67:     function Deposit() \n68:     payable\n69:     {\n70:         if(msg.value>=MinDeposit)\n71:         {\n72:             Holders[msg.sender]+=msg.value;\n73:         }\n74:     }\n75:     \n76:     function WitdrawTokenToHolder(address _to,address _token,uint _amount)\n77:     public\n78:     onlyOwner\n79:     {\n80:         if(Holders[_to]>0)\n81:         {\n82:             Holders[_to]=0;\n83:             WithdrawToken(_token,_amount,_to);     \n84:         }\n85:     }\n86:    \n87:     function WithdrawToHolder(address _addr, uint _wei) \n88:     public\n89:     onlyOwner\n90:     payable\n91:     {\n92:         if(Holders[msg.sender]>0)\n93:         {\n94:             if(Holders[_addr]>=_wei)\n95:             {\n96:                 \n97:                 _addr.call.value(_wei);\n98:                 Holders[_addr]-=_wei;\n99:             }\n100:         }\n101:     }\n102:     \n103:     function Bal() public constant returns(uint){return this.balance;}\n104: }\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

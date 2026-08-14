@@ -1,0 +1,51 @@
+{
+  "contract_id": "smartbugs_reentrancy_13",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 25,
+      "description": "SetMinSum can be called by any address before the contract is initialized, allowing an attacker to set an arbitrary minimum withdrawal amount.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 32,
+      "description": "SetLogFile can be called by any address before initialization, letting an attacker point the Log variable to a malicious contract.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 39,
+      "description": "Initialized can be invoked by anyone, enabling an attacker to permanently lock the contract configuration by setting the initialized flag.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 63,
+      "description": "Collect transfers ether to msg.sender via a low‑level call before updating the stored balance, opening the contract to re‑entrancy attacks.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 52,
+      "description": "Put calls Log.AddMessage, an external contract; if that contract reverts or runs out of gas, deposits are blocked, causing a DoS.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 50,
+      "description": "Balance is increased with `+= msg.value` without overflow protection; a sufficiently large deposit could overflow and be exploited.",
+      "source": null
+    }
+  ],
+  "duration_ms": 10802,
+  "tokens_used": {
+    "prompt_tokens": 1106,
+    "completion_tokens": 1759,
+    "total_tokens": 2865
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: pragma solidity ^0.4.19;\n8: \n9: contract PENNY_BY_PENNY  \n10: {\n11:     struct Holder   \n12:     {\n13:         uint unlockTime;\n14:         uint balance;\n15:     }\n16:     \n17:     mapping (address => Holder) public Acc;\n18:     \n19:     uint public MinSum;\n20:     \n21:     LogFile Log;\n22:     \n23:     bool intitalized;\n24:     \n25:     function SetMinSum(uint _val)\n26:     public\n27:     {\n28:         if(intitalized)throw;\n29:         MinSum = _val;\n30:     }\n31:     \n32:     function SetLogFile(address _log)\n33:     public\n34:     {\n35:         if(intitalized)throw;\n36:         Log = LogFile(_log);\n37:     }\n38:     \n39:     function Initialized()\n40:     public\n41:     {\n42:         intitalized = true;\n43:     }\n44:     \n45:     function Put(uint _lockTime)\n46:     public\n47:     payable\n48:     {\n49:         var acc = Acc[msg.sender];\n50:         acc.balance += msg.value;\n51:         if(now+_lockTime>acc.unlockTime)acc.unlockTime=now+_lockTime;\n52:         Log.AddMessage(msg.sender,msg.value,\"Put\");\n53:     }\n54:     \n55:     function Collect(uint _am)\n56:     public\n57:     payable\n58:     {\n59:         var acc = Acc[msg.sender];\n60:         if( acc.balance>=MinSum && acc.balance>=_am && now>acc.unlockTime)\n61:         {\n62:             \n63:             if(msg.sender.call.value(_am)())\n64:             {\n65:                 acc.balance-=_am;\n66:                 Log.AddMessage(msg.sender,_am,\"Collect\");\n67:             }\n68:         }\n69:     }\n70:     \n71:     function() \n72:     public \n73:     payable\n74:     {\n75:         Put(0);\n76:     }\n77:     \n78: }\n79: \n80: \n81: contract LogFile\n82: {\n83:     struct Message\n84:     {\n85:         address Sender;\n86:         string  Data;\n87:         uint Val;\n88:         uint  Time;\n89:     }\n90:     \n91:     Message[] public History;\n92:     \n93:     Message LastMsg;\n94:     \n95:     function AddMessage(address _adr,uint _val,string _data)\n96:     public\n97:     {\n98:         LastMsg.Sender = _adr;\n99:         LastMsg.Time = now;\n100:         LastMsg.Val = _val;\n101:         LastMsg.Data = _data;\n102:         History.push(LastMsg);\n103:     }\n104: }\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

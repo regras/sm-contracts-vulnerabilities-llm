@@ -1,0 +1,31 @@
+{
+  "contract_id": "smartbugs_bad_randomness_05",
+  "dataset": "smartbugs_curated",
+  "original_path": "dataset/bad_randomness/lucky_doubler.sol",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "lines": [
+        127,
+        128,
+        129,
+        130
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    },
+    {
+      "type": "bad_randomness",
+      "lines": [
+        132
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    }
+  ],
+  "num_vulnerabilities": 2,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

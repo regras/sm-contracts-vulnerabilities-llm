@@ -1,0 +1,39 @@
+{
+  "contract_id": "smartbugs_front_running_04",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "front_running",
+      "line": 25,
+      "description": "Function x008 lets users submit a number that later determines the payout based on the parity of the sum; an attacker can observe pending transactions and front‑run to control the outcome.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 38,
+      "description": "Uses .send to transfer 1800 finney without checking the returned bool; failure is ignored, potentially leaving funds locked.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 41,
+      "description": "Same unchecked .send in the else branch; return value is not verified.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 50,
+      "description": "Owner withdrawal uses .send(this.balance) without handling the boolean result, risking loss of funds if the call fails.",
+      "source": null
+    }
+  ],
+  "duration_ms": 16509,
+  "tokens_used": {
+    "prompt_tokens": 903,
+    "completion_tokens": 1126,
+    "total_tokens": 2029
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @source: http://blockchain.unica.it/projects/ethereum-survey/attacks.html#oddsandevens\n3:  * @author: -\n4:  * @vulnerable_at_lines: 25,28\n5:  */\n6: \n7: pragma solidity ^0.4.2;\n8: \n9: contract x001{\n10: \n11:   struct x002 {\n12:     address x003;\n13:     uint number;\n14:   }\n15: \n16:   x002[2] public x009;         //public only for debug purpose\n17: \n18:   uint8 x011;\n19:   address x007;\n20: \n21:   function x001() {\n22:     x007 = msg.sender;\n23:   }\n24: // <yes> <report> FRONT_RUNNING\n25:   function x008(uint number) payable{\n26:     if (msg.value != 1 ether) throw;\n27:     // <yes> <report> FRONT_RUNNING\n28:     x009[x011] = x002(msg.sender, number);\n29:     x011++;\n30: \n31:     if (x011==2) x004();\n32:   }\n33: \n34:   function x004() private {\n35:     bool x010 ;\n36:     uint x006 = x009[0].number+x009[1].number;\n37:     if (x006%2==0) {\n38:       x010 = x009[0].x003.send(1800 finney);\n39:     }\n40:     else {\n41:       x010 = x009[1].x003.send(1800 finney);\n42:     }\n43: \n44:     delete x009;\n45:     x011=0;\n46:   }\n47: \n48:   function x005() {\n49:     if(msg.sender!=x007) throw;\n50:     bool x010 = msg.sender.send(this.balance);\n51:   }\n52: \n53: }\n54: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

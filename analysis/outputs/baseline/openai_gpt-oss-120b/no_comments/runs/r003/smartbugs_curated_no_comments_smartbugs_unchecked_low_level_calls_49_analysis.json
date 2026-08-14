@@ -1,0 +1,57 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_49",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 78,
+      "description": "msg.sender.send(valuePaid) return value is ignored, allowing silent failure of the refund.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 86,
+      "description": "msg.sender.send(excessPaid) return value is ignored, potentially losing excess ether if the send fails.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 100,
+      "description": "currentMonarch.etherAddress.send(compensation) return value is ignored, which can hide a failed payment to the previous monarch.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 141,
+      "description": "wizardAddress.send(amount) return value is ignored, allowing the wizard's commission withdrawal to fail silently.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 100,
+      "description": "External call (send) to the previous monarch occurs before updating pastMonarchs and currentMonarch, enabling a re‑entrancy attack if the recipient is a contract.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 115,
+      "description": "Multiplication currentClaimPrice * claimPriceAdjustNum can overflow uint, leading to incorrect claim price calculation.",
+      "source": null
+    },
+    {
+      "type": "front_running",
+      "line": 71,
+      "description": "claimThrone is payable and the required claim price is deterministic, allowing an attacker to front‑run and claim the throne before others.",
+      "source": null
+    }
+  ],
+  "duration_ms": 129411,
+  "tokens_used": {
+    "prompt_tokens": 1267,
+    "completion_tokens": 8797,
+    "total_tokens": 10064
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\npragma solidity ^0.4.0;\n\ncontract KingOfTheEtherThrone {\n\n    struct Monarch {\n        \n        address etherAddress;\n        \n        \n        string name;\n        \n        uint claimPrice;\n        \n        uint coronationTimestamp;\n    }\n\n    \n    \n    address wizardAddress;\n\n    \n    modifier onlywizard { if (msg.sender == wizardAddress) _; }\n\n    \n    uint constant startingClaimPrice = 100 finney;\n\n    \n    \n    \n    uint constant claimPriceAdjustNum = 3;\n    uint constant claimPriceAdjustDen = 2;\n\n    \n    \n    \n    uint constant wizardCommissionFractionNum = 1;\n    uint constant wizardCommissionFractionDen = 100;\n\n    \n    uint public currentClaimPrice;\n\n    \n    Monarch public currentMonarch;\n\n    \n    Monarch[] public pastMonarchs;\n\n    \n    \n    function KingOfTheEtherThrone() {\n        wizardAddress = msg.sender;\n        currentClaimPrice = startingClaimPrice;\n        currentMonarch = Monarch(\n            wizardAddress,\n            \"[Vacant]\",\n            0,\n            block.timestamp\n        );\n    }\n\n    function numberOfMonarchs() constant returns (uint n) {\n        return pastMonarchs.length;\n    }\n\n    \n    \n    event ThroneClaimed(\n        address usurperEtherAddress,\n        string usurperName,\n        uint newClaimPrice\n    );\n\n    \n    \n    function() {\n        claimThrone(string(msg.data));\n    }\n\n    \n    function claimThrone(string name) {\n\n        uint valuePaid = msg.value;\n\n        \n        if (valuePaid < currentClaimPrice) {\n            \n            msg.sender.send(valuePaid);\n            return;\n        }\n\n        \n        if (valuePaid > currentClaimPrice) {\n            uint excessPaid = valuePaid - currentClaimPrice;\n            \n            msg.sender.send(excessPaid);\n            valuePaid = valuePaid - excessPaid;\n        }\n\n        \n        \n        \n\n        uint wizardCommission = (valuePaid * wizardCommissionFractionNum) / wizardCommissionFractionDen;\n\n        uint compensation = valuePaid - wizardCommission;\n\n        if (currentMonarch.etherAddress != wizardAddress) {\n            \n            currentMonarch.etherAddress.send(compensation);\n        } else {\n            \n        }\n\n        \n        pastMonarchs.push(currentMonarch);\n        currentMonarch = Monarch(\n            msg.sender,\n            name,\n            valuePaid,\n            block.timestamp\n        );\n\n        \n        \n        uint rawNewClaimPrice = currentClaimPrice * claimPriceAdjustNum / claimPriceAdjustDen;\n        if (rawNewClaimPrice < 10 finney) {\n            currentClaimPrice = rawNewClaimPrice;\n        } else if (rawNewClaimPrice < 100 finney) {\n            currentClaimPrice = 100 szabo * (rawNewClaimPrice / 100 szabo);\n        } else if (rawNewClaimPrice < 1 ether) {\n            currentClaimPrice = 1 finney * (rawNewClaimPrice / 1 finney);\n        } else if (rawNewClaimPrice < 10 ether) {\n            currentClaimPrice = 10 finney * (rawNewClaimPrice / 10 finney);\n        } else if (rawNewClaimPrice < 100 ether) {\n            currentClaimPrice = 100 finney * (rawNewClaimPrice / 100 finney);\n        } else if (rawNewClaimPrice < 1000 ether) {\n            currentClaimPrice = 1 ether * (rawNewClaimPrice / 1 ether);\n        } else if (rawNewClaimPrice < 10000 ether) {\n            currentClaimPrice = 10 ether * (rawNewClaimPrice / 10 ether);\n        } else {\n            currentClaimPrice = rawNewClaimPrice;\n        }\n\n        \n        ThroneClaimed(currentMonarch.etherAddress, currentMonarch.name, currentClaimPrice);\n    }\n\n    \n    function sweepCommission(uint amount) onlywizard {\n        \n        wizardAddress.send(amount);\n    }\n\n    \n    function transferOwnership(address newOwner) onlywizard {\n        wizardAddress = newOwner;\n    }\n\n}\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

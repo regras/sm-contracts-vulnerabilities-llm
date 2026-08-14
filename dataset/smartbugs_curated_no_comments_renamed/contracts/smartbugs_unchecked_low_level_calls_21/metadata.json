@@ -1,0 +1,32 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_21",
+  "dataset": "smartbugs_curated_no_comments_renamed",
+  "original_path": "dataset/unchecked_low_level_calls/0x7d09edb07d23acb532a82be3da5c17d9d85806b4.sol",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "lines": [
+        198
+      ],
+      "function": null,
+      "description": "Retorno de chamada low-level nao verificado corretamente."
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "lines": [
+        210
+      ],
+      "function": null,
+      "description": "Retorno de chamada low-level nao verificado corretamente."
+    }
+  ],
+  "num_vulnerabilities": 2,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

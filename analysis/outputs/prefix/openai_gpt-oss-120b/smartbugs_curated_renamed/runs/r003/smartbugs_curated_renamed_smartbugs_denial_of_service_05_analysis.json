@@ -1,0 +1,141 @@
+{
+  "contract_id": "smartbugs_denial_of_service_05",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 37,
+      "description": "msg.sender.send(x003) return value is ignored",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 39,
+      "description": "x007[x007.length - 1].send(x020) return value is ignored",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 39,
+      "description": "Array access x007[x007.length - 1] underflows when x007 is empty, causing a revert",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 40,
+      "description": "x006.send(this.balance) return value is ignored",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 62,
+      "description": "x006.send(x003 * 5/100) return value is ignored",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 62,
+      "description": "Multiplication x003 * 5 may overflow uint",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 70,
+      "description": "x005.send(x003 * 5/100) return value is ignored",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 70,
+      "description": "Multiplication x003 * 5 may overflow uint",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 75,
+      "description": "x007[x015].send(x008[x015]) return value is ignored",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 75,
+      "description": "Array access x007[x015] can be out of bounds, causing a revert",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 82,
+      "description": "msg.sender.send(x003) return value is ignored",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 45,
+      "description": "Resetting x007 to a new empty array can be abused to consume all gas if the array is large",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 48,
+      "description": "Resetting x008 to a new empty array can be abused to consume all gas if the array is large",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 94,
+      "description": "Unbounded loop over x008 in x022 may run out of gas for large arrays",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 100,
+      "description": "Unbounded loop over x015 in x023 may run out of gas for large values",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 59,
+      "description": "Multiplication x003 * 110 can overflow uint",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 65,
+      "description": "Multiplication x003 * 5 can overflow uint",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 74,
+      "description": "Subtraction address(this).balance - x020 may underflow",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 28,
+      "description": "Uses block.timestamp to set x016, allowing miner timestamp manipulation",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 35,
+      "description": "Uses block.timestamp in deadline check, vulnerable to miner manipulation",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 56,
+      "description": "Updates x016 with block.timestamp, relying on manipulable timestamp",
+      "source": null
+    }
+  ],
+  "duration_ms": 77261,
+  "tokens_used": {
+    "prompt_tokens": 1734,
+    "completion_tokens": 2773,
+    "total_tokens": 4507
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @source: https://etherscan.io/address/0xf45717552f12ef7cb65e95476f217ea008167ae3#code\n3:  * @author: -\n4:  * @vulnerable_at_lines: 46,48\n5:  */\n6: \n7: //added pragma version\n8: pragma solidity ^0.4.0;\n9: \n10: contract x001 {\n11: \n12:      // Global Variables\n13:      uint32 public x015;\n14:      uint public x016;\n15:      uint public x020;\n16:      address[] public x007;\n17:      uint[] public x008;\n18:      address public x006;\n19:      mapping (address => uint) x004;\n20:      uint constant x002 = 43200;\n21:      uint8 public x021;\n22: \n23:      function x001() {\n24:          // The corrupt elite establishes a new government\n25:          // this is the commitment of the corrupt Elite - everything that can not be saved from a crash\n26:          x020 = msg.value;\n27:          x006 = msg.sender;\n28:          x016 = block.timestamp;\n29:      }\n30: \n31:      function x017(address x005) returns (bool) {\n32:          uint x003 = msg.value;\n33:          // check if the system already broke down. If for 12h no new creditor gives new credit to the system it will brake down.\n34:          // 12h are on average = 60*60*12/12.5 = 3456\n35:          if (x016 + x002 < block.timestamp) {\n36:              // Return money to sender\n37:              msg.sender.send(x003);\n38:              // Sends all contract money to the last creditor\n39:              x007[x007.length - 1].send(x020);\n40:              x006.send(this.balance);\n41:              // Reset contract state\n42:              x015 = 0;\n43:              x016 = block.timestamp;\n44:              x020 = 0;\n45:             // <yes> <report> DENIAL_OF_SERVICE\n46:              x007 = new address[](0);\n47:             // <yes> <report> DENIAL_OF_SERVICE\n48:              x008 = new uint[](0);\n49:              x021 += 1;\n50:              return false;\n51:          }\n52:          else {\n53:              // the system needs to collect at least 1% of the profit from a crash to stay alive\n54:              if (x003 >= 10 ** 18) {\n55:                  // the System has received fresh money, it will survive at leat 12h more\n56:                  x016 = block.timestamp;\n57:                  // register the new creditor and his x003 with 10% interest rate\n58:                  x007.push(msg.sender);\n59:                  x008.push(x003 * 110 / 100);\n60:                  // now the money is distributed\n61:                  // first the corrupt elite grabs 5% - thieves!\n62:                  x006.send(x003 * 5/100);\n63:                  // 5% are going into the economy (they will increase the value for the person seeing the crash comming)\n64:                  if (x020 < 10000 * 10**18) {\n65:                      x020 += x003 * 5/100;\n66:                  }\n67:                  // if you have a x005 in the government (and he is in the creditor list) he can get 5% of your credits.\n68:                  // Make a deal with him.\n69:                  if(x004[x005] >= x003) {\n70:                      x005.send(x003 * 5/100);\n71:                  }\n72:                  x004[msg.sender] += x003 * 110 / 100;\n73:                  // 90% of the money will be used to pay out old creditors\n74:                  if (x008[x015] <= address(this).balance - x020) {\n75:                      x007[x015].send(x008[x015]);\n76:                      x004[x007[x015]] -= x008[x015];\n77:                      x015 += 1;\n78:                  }\n79:                  return true;\n80:              }\n81:              else {\n82:                  msg.sender.send(x003);\n83:                  return false;\n84:              }\n85:          }\n86:      }\n87: \n88:      // fallback function\n89:      function() {\n90:          x017(0);\n91:      }\n92: \n93:      function x022() returns (uint x009) {\n94:          for(uint x012=x015; x012<x008.length; x012++){\n95:              x009 += x008[x012];\n96:          }\n97:      }\n98: \n99:      function x023() returns (uint x019) {\n100:          for(uint x012=0; x012<x015; x012++){\n101:              x019 += x008[x012];\n102:          }\n103:      }\n104: \n105:      // better don't do it (unless you are the corrupt elite and you want to establish trust in the system)\n106:      function x014() {\n107:          x020 += msg.value;\n108:      }\n109: \n110:      // From time to time the corrupt elite inherits it's power to the next generation\n111:      function x013(address x018) {\n112:          if (msg.sender == x006) {\n113:              x006 = x018;\n114:          }\n115:      }\n116: \n117:      function x010() returns (address[]) {\n118:          return x007;\n119:      }\n120: \n121:      function x011() returns (uint[]) {\n122:          return x008;\n123:      }\n124:  }\n125: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

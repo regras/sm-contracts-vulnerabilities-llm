@@ -1,0 +1,25 @@
+{
+  "contract_id": "smartbugs_access_control_13",
+  "dataset": "smartbugs_curated_no_comments",
+  "original_path": "dataset/access_control/rubixi.sol",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "lines": [
+        23,
+        24
+      ],
+      "function": null,
+      "description": "Falha de controle de acesso que permite acao indevida."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

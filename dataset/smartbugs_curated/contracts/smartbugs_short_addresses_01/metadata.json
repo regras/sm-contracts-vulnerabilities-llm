@@ -1,0 +1,20 @@
+{
+  "contract_id": "smartbugs_short_addresses_01",
+  "dataset": "smartbugs_curated",
+  "original_path": "dataset/short_addresses/short_address_example.sol",
+  "vulnerabilities": [
+    {
+      "type": "short_addresses",
+      "lines": [
+        18
+      ],
+      "function": null,
+      "description": "Validacao insuficiente de argumentos permitindo short address attack."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

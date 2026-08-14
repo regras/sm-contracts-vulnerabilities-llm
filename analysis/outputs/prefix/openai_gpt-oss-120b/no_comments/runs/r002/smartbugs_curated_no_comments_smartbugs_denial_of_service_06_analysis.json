@@ -1,0 +1,27 @@
+{
+  "contract_id": "smartbugs_denial_of_service_06",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 21,
+      "description": "refundAll is a public function with no access restriction, allowing any external account to trigger refunds.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 24,
+      "description": "The require on refundAddresses[x].send(...) reverts the whole transaction if any single send fails, potentially blocking refunds to all other addresses.",
+      "source": null
+    }
+  ],
+  "duration_ms": 5089,
+  "tokens_used": {
+    "prompt_tokens": 669,
+    "completion_tokens": 938,
+    "total_tokens": 1607
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: \n8: pragma solidity 0.4.24;\n9: \n10: contract Refunder {\n11:     \n12: address[] private refundAddresses;\n13: mapping (address => uint) public refunds;\n14: \n15:     constructor() {\n16:         refundAddresses.push(0x79B483371E87d664cd39491b5F06250165e4b184);\n17:         refundAddresses.push(0x79B483371E87d664cd39491b5F06250165e4b185);\n18:     }\n19: \n20:     \n21:     function refundAll() public {\n22:         for(uint x; x < refundAddresses.length; x++) { \n23:         \n24:             require(refundAddresses[x].send(refunds[refundAddresses[x]])); \n25:         }\n26:     }\n27: \n28: }\n29: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

@@ -1,0 +1,24 @@
+{
+  "contract_id": "smartbugs_reentrancy_26",
+  "dataset": "smartbugs_curated_no_comments",
+  "original_path": "dataset/reentrancy/reentrancy_cross_function.sol",
+  "vulnerabilities": [
+    {
+      "type": "reentrancy",
+      "lines": [
+        24
+      ],
+      "function": null,
+      "description": "Reentrada por chamada externa antes de atualizar estado critico."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

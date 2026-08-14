@@ -1,0 +1,57 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_33",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 32,
+      "description": "Function `DranMe` is intended as a constructor but its name does not match the contract name, allowing anyone to call it and set `owner` arbitrarily.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 86,
+      "description": "`unlockSecret` derives randomness from `blockhash(block.number-1)`, which is predictable and manipulable by miners.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 100,
+      "description": "Low‑level `call` to `firstTarget` forwards ether without checking the return value, potentially ignoring failures.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 106,
+      "description": "Low‑level `call` to `secondTarget` forwards ether without checking the return value.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 133,
+      "description": "Owner is sent 1 wei via low‑level `call` without checking success, which could silently fail.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 118,
+      "description": "`guessSeed` performs division by `seed[0]*seed[1]` without ensuring the denominator is non‑zero, leading to possible division‑by‑zero revert.",
+      "source": null
+    },
+    {
+      "type": "other",
+      "line": 114,
+      "description": "Arbitrary assignment to `seed.length` allows the array size to be set to any value, enabling out‑of‑bounds writes via `setSeed` and potential storage corruption or DoS.",
+      "source": null
+    }
+  ],
+  "duration_ms": 11409,
+  "tokens_used": {
+    "prompt_tokens": 1475,
+    "completion_tokens": 2050,
+    "total_tokens": 3525
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: \n8: \n9: \n10: \n11: \n12: pragma solidity ^0.4.23;\n13: \n14: contract DrainMe {\n15: \n16: \n17: \n18: address public winner = 0x0;\n19: address public owner;\n20: address public firstTarget = 0x461ec7309F187dd4650EE6b4D25D93c922d7D56b;\n21: address public secondTarget = 0x1C3E062c77f09fC61550703bDd1D59842C22c766;\n22: address[] public players;\n23: \n24: mapping(address=>bool) approvedPlayers;\n25: \n26: uint256 public secret;\n27: uint256[] public seed = [951828771,158769871220];\n28: uint256[] public balance;\n29: \n30: \n31: \n32: function DranMe() public payable{\n33: \towner = msg.sender;\n34: }\n35: \n36: \n37: \n38: modifier onlyOwner() {\n39:     require(msg.sender == owner);\n40:     _;\n41: }\n42: \n43: modifier onlyWinner() {\n44:     require(msg.sender == winner);\n45:     _;\n46: }\n47: \n48: modifier onlyPlayers() {\n49:     require(approvedPlayers[msg.sender]);\n50:     _;\n51: }\n52: \n53: \n54: \n55: function getLength() public constant returns(uint256) {\n56: \treturn seed.length;\n57: }\n58: \n59: function setSecret(uint256 _secret) public payable onlyOwner{\n60: \tsecret = _secret;\n61: }\n62: \n63: function getPlayerCount() public constant returns(uint256) {\n64: \treturn players.length;\n65: }\n66: \n67: function getPrize() public constant returns(uint256) {\n68: \treturn address(this).balance;\n69: }\n70: \n71: function becomePlayer() public payable{\n72: \trequire(msg.value >= 0.02 ether);\n73: \tplayers.push(msg.sender);\n74: \tapprovedPlayers[msg.sender]=true;\n75: }\n76: \n77: function manipulateSecret() public payable onlyPlayers{\n78: \trequire (msg.value >= 0.01 ether);\n79: \tif(msg.sender!=owner || unlockSecret()){\n80: \t    uint256 amount = 0;\n81:         msg.sender.transfer(amount);\n82: \t}\n83: }\n84: \n85: function unlockSecret() private returns(bool){\n86:     bytes32 hash = keccak256(blockhash(block.number-1));\n87:     uint256 secret = uint256(hash);\n88:         if(secret%5==0){\n89:             winner = msg.sender;\n90:             return true;\n91:         }\n92:         else{\n93:             return false;\n94:         }\n95:     }\n96: \n97: function callFirstTarget () public payable onlyPlayers {\n98: \trequire (msg.value >= 0.005 ether);\n99: \t\n100: \tfirstTarget.call.value(msg.value)();\n101: }\n102: \n103: function callSecondTarget () public payable onlyPlayers {\n104: \trequire (msg.value >= 0.005 ether);\n105: \t\n106: \tsecondTarget.call.value(msg.value)();\n107: }\n108: \n109: function setSeed (uint256 _index, uint256 _value) public payable onlyPlayers {\n110: \tseed[_index] = _value;\n111: }\n112: \t\n113: function addSeed (uint256 _add) public payable onlyPlayers {\n114: \tseed.length = _add;\n115: }\n116: \n117: function guessSeed (uint256 _seed) public payable onlyPlayers returns(uint256) {\n118: \treturn (_seed / (seed[0]*seed[1]));\n119: \tif((_seed / (seed[0]*seed[1])) == secret) {\n120: \t\towner = winner;\n121: \t}\n122: }\n123: \n124: function checkSecret () public payable onlyPlayers returns(bool) {\n125:     require(msg.value >= 0.01 ether);\n126:     if(msg.value == secret){\n127:         return true;\n128:     }\n129: }\n130: \n131: function winPrize() public payable onlyOwner {\n132: \t\n133: \towner.call.value(1 wei)();\n134: }\n135: \n136: function claimPrize() public payable onlyWinner {\n137: \twinner.transfer(address(this).balance);\n138: }\n139: \n140: \n141: \n142: function() public payable{\n143: \t}\n144: }\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

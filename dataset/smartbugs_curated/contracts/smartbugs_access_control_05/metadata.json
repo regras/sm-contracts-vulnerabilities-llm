@@ -1,0 +1,20 @@
+{
+  "contract_id": "smartbugs_access_control_05",
+  "dataset": "smartbugs_curated",
+  "original_path": "dataset/access_control/incorrect_constructor_name3.sol",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "lines": [
+        17
+      ],
+      "function": null,
+      "description": "Falha de controle de acesso que permite acao indevida."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

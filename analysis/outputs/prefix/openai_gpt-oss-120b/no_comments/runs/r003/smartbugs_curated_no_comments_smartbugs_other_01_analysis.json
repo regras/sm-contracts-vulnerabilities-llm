@@ -1,0 +1,27 @@
+{
+  "contract_id": "smartbugs_other_01",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "line": 34,
+      "description": "Uses block.timestamp (now) and blockhash of the previous block to generate secretNumber, which can be manipulated by miners and is predictable.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 34,
+      "description": "Relies on block.timestamp (now) for randomness and game logic, allowing attackers to influence the outcome by adjusting the timestamp.",
+      "source": null
+    }
+  ],
+  "duration_ms": 6227,
+  "tokens_used": {
+    "prompt_tokens": 850,
+    "completion_tokens": 742,
+    "total_tokens": 1592
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: pragma solidity ^0.4.19;\n6: \n7: \n8: \n9: \n10: \n11: \n12: \n13: \n14: contract CryptoRoulette {\n15: \n16:     uint256 private secretNumber;\n17:     uint256 public lastPlayed;\n18:     uint256 public betPrice = 0.1 ether;\n19:     address public ownerAddr;\n20: \n21:     struct Game {\n22:         address player;\n23:         uint256 number;\n24:     }\n25:     Game[] public gamesPlayed;\n26: \n27:     function CryptoRoulette() public {\n28:         ownerAddr = msg.sender;\n29:         shuffle();\n30:     }\n31: \n32:     function shuffle() internal {\n33:         \n34:         secretNumber = uint8(sha3(now, block.blockhash(block.number-1))) % 20 + 1;\n35:     }\n36: \n37:     function play(uint256 number) payable public {\n38:         require(msg.value >= betPrice && number <= 10);\n39:         \n40:         Game game; \n41:         game.player = msg.sender;\n42:         game.number = number;\n43:         gamesPlayed.push(game);\n44: \n45:         if (number == secretNumber) {\n46:             \n47:             msg.sender.transfer(this.balance);\n48:         }\n49: \n50:         shuffle();\n51:         lastPlayed = now;\n52:     }\n53: \n54:     function kill() public {\n55:         if (msg.sender == ownerAddr && now > lastPlayed + 1 days) {\n56:             suicide(msg.sender);\n57:         }\n58:     }\n59: \n60:     function() public payable { }\n61: }\n62: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

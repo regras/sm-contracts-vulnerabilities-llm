@@ -1,0 +1,83 @@
+{
+  "contract_id": "smartbugs_access_control_13",
+  "dataset_id": "smartbugs_curated_no_comments_renamed",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 27,
+      "description": "Modifier `x037` does not contain the required `_` placeholder and calls undefined identifier `x006`; therefore it does not enforce any access restriction, making owner‑only functions callable by anyone.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 74,
+      "description": "Ether is sent with `x040[x042].x026.send(x043);` without checking the returned boolean, so a failed send silently proceeds and may lock funds.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 85,
+      "description": "`x022.send(x020);` in `x017` ignores the return value; if the send fails the contract’s balance is not cleared, leading to potential loss or denial of service.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 95,
+      "description": "`x022.send(x007);` in `x018` ignores the return value, allowing a failed transfer to leave `x020` unchanged and funds stuck.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 103,
+      "description": "`x022.send(x031);` in `x019` ignores the return value, creating a similar risk of locked funds on failure.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 61,
+      "description": "Expression `msg.value * x045` can overflow a 256‑bit unsigned integer because Solidity 0.4.15 does not have built‑in overflow checks.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 68,
+      "description": "Expression `msg.value * (100 - x008)` may overflow for large `msg.value` values.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 69,
+      "description": "Expression `msg.value * x008` may overflow for large `msg.value` values.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 90,
+      "description": "`x007 *= 1 ether;` multiplies user‑provided input by 1 ether, which can overflow if `x007` is large enough.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 102,
+      "description": "`x020 / 100 * x011` can overflow when `x020` is large, because multiplication is performed after division without overflow protection.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 72,
+      "description": "The `while` loop that iterates over `x040` may run out of gas if the array grows large, preventing further payouts.",
+      "source": null
+    },
+    {
+      "type": "other",
+      "line": 39,
+      "description": "Fallback function is not marked `payable`; attempts to send ether to the contract will revert, effectively locking the contract’s intended functionality.",
+      "source": null
+    }
+  ],
+  "duration_ms": 176841,
+  "tokens_used": null,
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7:  \n8:  pragma solidity ^0.4.15;\n9: \n10:  contract x005 {\n11: \n12:          \n13:          uint private balance = 0;\n14:          uint private x020 = 0;\n15:          uint private x028 = 10;\n16:          uint private x045 = 300;\n17:          uint private x042 = 0;\n18: \n19:          address private x022;\n20: \n21:          \n22:          \n23:          function x002() {\n24:                  x022 = msg.sender; \n25:          }\n26: \n27:          modifier x037 {\n28:                  if (msg.sender == x022) x006;\n29:          }\n30: \n31:          struct x003 {\n32:                  address x026;\n33:                  uint x041;\n34:          }\n35: \n36:          x003[] private x040;\n37: \n38:          \n39:          function() {\n40:                  x033();\n41:          }\n42: \n43:          \n44:          function x033() private {\n45:                  \n46:                  if (msg.value < 1 ether) {\n47:                          x020 += msg.value;\n48:                          return;\n49:                  }\n50: \n51:                  uint x008 = x028;\n52:                  \n53:                  if (msg.value >= 50 ether) x008 /= 2;\n54: \n55:                  x012(x008);\n56:          }\n57: \n58:          \n59:          function x012(uint x008) private {\n60:                  \n61:                  x040.push(x003(msg.sender, (msg.value * x045) / 100));\n62: \n63:                  \n64:                  if (x040.length == 10) x045 = 200;\n65:                  else if (x040.length == 25) x045 = 150;\n66: \n67:                  \n68:                  balance += (msg.value * (100 - x008)) / 100;\n69:                  x020 += (msg.value * x008) / 100;\n70: \n71:                  \n72:                  while (balance > x040[x042].x041) {\n73:                          uint x043 = x040[x042].x041;\n74:                          x040[x042].x026.send(x043);\n75: \n76:                          balance -= x040[x042].x041;\n77:                          x042 += 1;\n78:                  }\n79:          }\n80: \n81:          \n82:          function x017() x037 {\n83:                  if (x020 == 0) throw;\n84: \n85:                  x022.send(x020);\n86:                  x020 = 0;\n87:          }\n88: \n89:          function x018(uint x007) x037 {\n90:                  x007 *= 1 ether;\n91:                  if (x007 > x020) x017();\n92: \n93:                  if (x020 == 0) throw;\n94: \n95:                  x022.send(x007);\n96:                  x020 -= x007;\n97:          }\n98: \n99:          function x019(uint x011) x037 {\n100:                  if (x020 == 0 || x011 > 100) throw;\n101: \n102:                  uint x031 = x020 / 100 * x011;\n103:                  x022.send(x031);\n104:                  x020 -= x031;\n105:          }\n106: \n107:          \n108:          function x016(address x010) x037 {\n109:                  x022 = x010;\n110:          }\n111: \n112:          function x015(uint x009) x037 {\n113:                  if (x009 > 300 || x009 < 120) throw;\n114: \n115:                  x045 = x009;\n116:          }\n117: \n118:          function x014(uint x008) x037 {\n119:                  if (x008 > 10) throw;\n120: \n121:                  x028 = x008;\n122:          }\n123: \n124:          \n125:          function x024() constant returns(uint x034, string x032) {\n126:                  x034 = x045;\n127:                  x032 = 'This x034 applies to you as soon as transaction is received, may be lowered to hasten payouts or increased if payouts are fast enough. Due to no float or decimals, x034 is x100 for a fractional x034 e.g. 250 is actually a 2.5x x034. Capped at 3x max and 1.2x min.';\n128:          }\n129: \n130:          function x023() constant returns(uint x027, string x032) {\n131:                  x027 = x028;\n132:                  x032 = 'Shown in % form. Fee is halved(50%) for amounts equal or greater than 50 ethers. (Fee may change, but is capped to a maximum of 10%)';\n133:          }\n134: \n135:          function x025() constant returns(uint x044, string x032) {\n136:                  x044 = balance / 1 ether;\n137:                  x032 = 'All balance values are measured in Ethers, note that due to no decimal placing, these values show up as integers only, within the contract itself you will get the exact decimal value you are supposed to';\n138:          }\n139: \n140:          function x035() constant returns(uint x013) {\n141:                  x013 = x040[x042].x041 / 1 ether;\n142:          }\n143: \n144:          function x030() constant returns(uint x029) {\n145:                  x029 = x020 / 1 ether;\n146:          }\n147: \n148:          function x046() constant returns(uint x021) {\n149:                  x021 = x040.length;\n150:          }\n151: \n152:          function x036() constant returns(uint x021) {\n153:                  x021 = x040.length - x042;\n154:          }\n155: \n156:          function x039(uint x038) constant returns(address x001, uint x004) {\n157:                  if (x038 <= x040.length) {\n158:                          x001 = x040[x038].x026;\n159:                          x004 = x040[x038].x041 / 1 ether;\n160:                  }\n161:          }\n162:  }\n163: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

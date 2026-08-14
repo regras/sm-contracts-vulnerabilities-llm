@@ -1,0 +1,28 @@
+{
+  "contract_id": "smartbugs_access_control_01",
+  "dataset": "smartbugs_curated",
+  "original_path": "dataset/access_control/FibonacciBalance.sol",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "lines": [
+        31
+      ],
+      "function": null,
+      "description": "Falha de controle de acesso que permite acao indevida."
+    },
+    {
+      "type": "access_control",
+      "lines": [
+        38
+      ],
+      "function": null,
+      "description": "Falha de controle de acesso que permite acao indevida."
+    }
+  ],
+  "num_vulnerabilities": 2,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "contract_id": "smartbugs_denial_of_service_01",
+  "dataset_id": "smartbugs_curated_no_comments_renamed",
+  "vulnerabilities": [
+    {
+      "type": "front_running",
+      "line": 12,
+      "description": "The contract requires msg.value > x003, creating a transaction‑ordering dependence where an attacker can front‑run a pending higher‑value transaction to win.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 17,
+      "description": "An external call (x004.send) is performed before the contract updates its state variables, allowing a re‑entrancy attack if the callee’s fallback can re‑enter within the limited 2300 gas.",
+      "source": null
+    }
+  ],
+  "duration_ms": 11382,
+  "tokens_used": {
+    "prompt_tokens": 534,
+    "completion_tokens": 1727,
+    "total_tokens": 2261
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        \n\n\n\n\n\npragma solidity ^0.4.15;\n\n\ncontract x001 {\n  address x004;\n  uint x003;\n\n  \n  function x002() payable {\n    require(msg.value > x003);\n\n    \n    \n    if (x004 != 0) {\n      \n      \n      require(x004.send(x003));\n    }\n\n    x004 = msg.sender;\n    x003         = msg.value;\n  }\n}\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

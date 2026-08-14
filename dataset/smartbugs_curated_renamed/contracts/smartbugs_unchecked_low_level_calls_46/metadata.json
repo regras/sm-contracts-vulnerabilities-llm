@@ -1,0 +1,20 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_46",
+  "dataset": "smartbugs_curated_renamed",
+  "original_path": "dataset/unchecked_low_level_calls/0xf29ebe930a539a60279ace72c707cba851a57707.sol",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "lines": [
+        16
+      ],
+      "function": null,
+      "description": "Retorno de chamada low-level nao verificado corretamente."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

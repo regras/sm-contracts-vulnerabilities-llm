@@ -1,0 +1,20 @@
+{
+  "contract_id": "smartbugs_denial_of_service_06",
+  "dataset": "smartbugs_curated",
+  "original_path": "dataset/denial_of_service/send_loop.sol",
+  "vulnerabilities": [
+    {
+      "type": "denial_of_service",
+      "lines": [
+        24
+      ],
+      "function": null,
+      "description": "Condicao que pode bloquear execucao ou progresso do contrato."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

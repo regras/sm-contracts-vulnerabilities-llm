@@ -1,0 +1,99 @@
+{
+  "contract_id": "smartbugs_access_control_10",
+  "dataset_id": "smartbugs_curated_no_comments_renamed",
+  "vulnerabilities": [
+    {
+      "type": "reentrancy",
+      "line": 285,
+      "description": "External call to an arbitrary address is performed before deleting the associated state (x062 entry), allowing a malicious contract to re-enter and reuse the same entry.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 285,
+      "description": "Low‑level call (x062[x022].to.call.value(...)(...)) does not check the return value safely; it only throws on failure, but the call is unchecked for re‑entrancy and gas issues.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 249,
+      "description": "Low‑level call (x030.call.value(x031)(x019)) is used without proper handling of the return value beyond a throw, exposing potential re‑entrancy and gas‑limit problems.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 234,
+      "description": "The self‑destruct function (suicide) is protected only by a weak modifier that can be bypassed, allowing any caller to destroy the contract.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 212,
+      "description": "Function x082 allows arbitrary callers to modify critical contract state (x053) with only a weak hash‑based modifier, providing no proper authorization.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 114,
+      "description": "Addition of array length (x028.length + 1) can overflow the uint type, leading to incorrect storage of x055.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 130,
+      "description": "Exponentiation (2**x074) may overflow for large x074, causing wrap‑around and incorrect permission checks.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 202,
+      "description": "Exponentiation (2**x074) used in permission logic can overflow, breaking the intended bitmask behavior.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 314,
+      "description": "Exponentiation (2**x074) again risks overflow, affecting the internal state updates.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 359,
+      "description": "Addition (x061 + x031) is performed before overflow check; if overflow occurs the condition may still pass, leading to incorrect accounting.",
+      "source": null
+    },
+    {
+      "type": "front_running",
+      "line": 255,
+      "description": "Hash is computed using block.number, a value that miners can influence, making the identifier predictable and vulnerable to front‑running.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 367,
+      "description": "Function x083 relies on now (block timestamp) for day calculation, which can be manipulated by miners to affect contract logic.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 336,
+      "description": "Function x079 contains nested while loops that iterate over the entire storage array; with a large x055 this can exceed gas limits and block execution.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 370,
+      "description": "Function x037 iterates over the dynamic array x059 and performs deletions; for a large array the operation may run out of gas, causing a DoS.",
+      "source": null
+    }
+  ],
+  "duration_ms": 21514,
+  "tokens_used": {
+    "prompt_tokens": 3758,
+    "completion_tokens": 2718,
+    "total_tokens": 6476
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: \n8: \n9: \n10: \n11: \n12: \n13: \n14: \n15: \n16: \n17: \n18: pragma solidity ^0.4.9;\n19: \n20: contract x014 {\n21:   \n22: \n23:   \n24:   \n25:   event x001(address x073, bytes32 x072);\n26:   event x010(address x073, bytes32 x072);\n27: \n28:   \n29:   event x006(address x068, address x063);\n30:   event x005(address x063);\n31:   event x007(address x068);\n32: \n33:   \n34:   event x009(uint x064);\n35: \n36:   \n37:   event x003(address x021, uint value);\n38:   \n39:   event x011(address x073, uint value, address to, bytes data, address x040);\n40:   \n41:   event x004(address x073, bytes32 x072, uint value, address to, bytes data, address x040);\n42:   \n43:   event x002(bytes32 x072, address x050, uint value, address to, bytes data);\n44: }\n45: \n46: contract x013 {\n47:   \n48:   function x081(bytes32 x026) external;\n49: \n50:   \n51:   function x035(address x021, address x030) external;\n52: \n53:   function x033(address x027) external;\n54: \n55:   function x078(address x027) external;\n56: \n57:   function x036(uint x025) external;\n58: \n59:   function x051(address x017) constant returns (bool);\n60: \n61:   function x044(bytes32 x026, address x027) external constant returns (bool);\n62: \n63:   \n64:   function x082(uint x024) external;\n65: \n66:   function x041(address x030, uint x031, bytes x019) external returns (bytes32 x066);\n67:   function x038(bytes32 x022) returns (bool x067);\n68: }\n69: \n70: contract x015 is x014 {\n71:   \n72: \n73:   \n74:   struct x008 {\n75:     uint x085;\n76:     uint x076;\n77:     uint x046;\n78:   }\n79: \n80:   \n81:   struct x012 {\n82:     address to;\n83:     uint value;\n84:     bytes data;\n85:   }\n86: \n87:   \n88: \n89:   \n90:   modifier x071 {\n91:     if (x051(msg.sender))\n92:       x016;\n93:   }\n94:   \n95:   \n96:   \n97:   modifier x070(bytes32 x026) {\n98:     if (x039(x026))\n99:       x016;\n100:   }\n101: \n102:   \n103: \n104:   \n105:   function() payable {\n106:     \n107:     if (msg.value > 0)\n108:       x003(msg.sender, msg.value);\n109:   }\n110: \n111:   \n112:   \n113:   function x048(address[] x028, uint x029) x069 {\n114:     x055 = x028.length + 1;\n115:     x057[1] = uint(msg.sender);\n116:     x056[uint(msg.sender)] = 1;\n117:     for (uint x045 = 0; x045 < x028.length; ++x045)\n118:     {\n119:       x057[2 + x045] = uint(x028[x045]);\n120:       x056[uint(x028[x045])] = 2 + x045;\n121:     }\n122:     x060 = x029;\n123:   }\n124: \n125:   \n126:   function x081(bytes32 x026) external {\n127:     uint x074 = x056[uint(msg.sender)];\n128:     \n129:     if (x074 == 0) return;\n130:     uint x075 = 2**x074;\n131:     var x077 = x058[x026];\n132:     if (x077.x076 & x075 > 0) {\n133:       x077.x085++;\n134:       x077.x076 -= x075;\n135:       x010(msg.sender, x026);\n136:     }\n137:   }\n138: \n139:   \n140:   function x035(address x021, address x030) x070(sha3(msg.data)) external {\n141:     if (x051(x030)) return;\n142:     uint x074 = x056[uint(x021)];\n143:     if (x074 == 0) return;\n144: \n145:     x037();\n146:     x057[x074] = uint(x030);\n147:     x056[uint(x021)] = 0;\n148:     x056[uint(x030)] = x074;\n149:     x006(x021, x030);\n150:   }\n151: \n152:   function x033(address x027) x070(sha3(msg.data)) external {\n153:     if (x051(x027)) return;\n154: \n155:     x037();\n156:     if (x055 >= x034)\n157:       x079();\n158:     if (x055 >= x034)\n159:       return;\n160:     x055++;\n161:     x057[x055] = uint(x027);\n162:     x056[uint(x027)] = x055;\n163:     x005(x027);\n164:   }\n165: \n166:   function x078(address x027) x070(sha3(msg.data)) external {\n167:     uint x074 = x056[uint(x027)];\n168:     if (x074 == 0) return;\n169:     if (x060 > x055 - 1) return;\n170: \n171:     x057[x074] = 0;\n172:     x056[uint(x027)] = 0;\n173:     x037();\n174:     x079(); \n175:     x007(x027);\n176:   }\n177: \n178:   function x036(uint x025) x070(sha3(msg.data)) external {\n179:     if (x025 > x055) return;\n180:     x060 = x025;\n181:     x037();\n182:     x009(x025);\n183:   }\n184: \n185:   \n186:   function x043(uint x074) external constant returns (address) {\n187:     return address(x057[x074 + 1]);\n188:   }\n189: \n190:   function x051(address x017) constant returns (bool) {\n191:     return x056[uint(x017)] > 0;\n192:   }\n193: \n194:   function x044(bytes32 x026, address x027) external constant returns (bool) {\n195:     var x077 = x058[x026];\n196:     uint x074 = x056[uint(x027)];\n197: \n198:     \n199:     if (x074 == 0) return false;\n200: \n201:     \n202:     uint x075 = 2**x074;\n203:     return !(x077.x076 & x075 == 0);\n204:   }\n205: \n206:   \n207:   function x047(uint x023) x069 {\n208:     x053 = x023;\n209:     x054 = x083();\n210:   }\n211:   \n212:   function x082(uint x024) x070(sha3(msg.data)) external {\n213:     x053 = x024;\n214:   }\n215:   \n216:   function x080() x070(sha3(msg.data)) external {\n217:     x061 = 0;\n218:   }\n219: \n220:   \n221:   modifier x069 { if (x055 > 0) throw; x016; }\n222: \n223:   \n224:   \n225:   \n226:   function x049(address[] x028, uint x029, uint x020) x069 {\n227:     x047(x020);\n228:     x048(x028, x029);\n229:   }\n230: \n231:   \n232:   \n233:   function x052(address x030) x070(sha3(msg.data)) external {\n234:     suicide(x030);\n235:   }\n236: \n237:   \n238:   \n239:   \n240:   \n241:   function x041(address x030, uint x031, bytes x019) external x071 returns (bytes32 x066) {\n242:     \n243:     if ((x019.length == 0 && x084(x031)) || x060 == 1) {\n244:       \n245:       address x040;\n246:       if (x030 == 0) {\n247:         x040 = create(x031, x019);\n248:       } else {\n249:         if (!x030.call.value(x031)(x019))\n250:           throw;\n251:       }\n252:       x011(msg.sender, x031, x030, x019, x040);\n253:     } else {\n254:       \n255:       x066 = sha3(msg.data, block.number);\n256:       \n257:       if (x062[x066].to == 0 && x062[x066].value == 0 && x062[x066].data.length == 0) {\n258:         x062[x066].to = x030;\n259:         x062[x066].value = x031;\n260:         x062[x066].data = x019;\n261:       }\n262:       if (!x038(x066)) {\n263:         x002(x066, msg.sender, x031, x030, x019);\n264:       }\n265:     }\n266:   }\n267: \n268:   function create(uint x031, bytes x018) internal returns (address x065) {\n269:     \n270: \n271: \n272: \n273: \n274: \n275:   }\n276: \n277:   \n278:   \n279:   function x038(bytes32 x022) x070(x022) returns (bool x067) {\n280:     if (x062[x022].to != 0 || x062[x022].value != 0 || x062[x022].data.length != 0) {\n281:       address x040;\n282:       if (x062[x022].to == 0) {\n283:         x040 = create(x062[x022].value, x062[x022].data);\n284:       } else {\n285:         if (!x062[x022].to.call.value(x062[x022].value)(x062[x022].data))\n286:           throw;\n287:       }\n288: \n289:       x004(msg.sender, x022, x062[x022].value, x062[x022].to, x062[x022].data, x040);\n290:       delete x062[x022];\n291:       return true;\n292:     }\n293:   }\n294: \n295:   \n296: \n297:   function x039(bytes32 x026) internal returns (bool) {\n298:     \n299:     uint x074 = x056[uint(msg.sender)];\n300:     \n301:     if (x074 == 0) return;\n302: \n303:     var x077 = x058[x026];\n304:     \n305:     if (x077.x085 == 0) {\n306:       \n307:       x077.x085 = x060;\n308:       \n309:       x077.x076 = 0;\n310:       x077.x046 = x059.length++;\n311:       x059[x077.x046] = x026;\n312:     }\n313:     \n314:     uint x075 = 2**x074;\n315:     \n316:     if (x077.x076 & x075 == 0) {\n317:       x001(msg.sender, x026);\n318:       \n319:       if (x077.x085 <= 1) {\n320:         \n321:         delete x059[x058[x026].x046];\n322:         delete x058[x026];\n323:         return true;\n324:       }\n325:       else\n326:       {\n327:         \n328:         x077.x085--;\n329:         x077.x076 |= x075;\n330:       }\n331:     }\n332:   }\n333: \n334:   function x079() private {\n335:     uint x042 = 1;\n336:     while (x042 < x055)\n337:     {\n338:       while (x042 < x055 && x057[x042] != 0) x042++;\n339:       while (x055 > 1 && x057[x055] == 0) x055--;\n340:       if (x042 < x055 && x057[x055] != 0 && x057[x042] == 0)\n341:       {\n342:         x057[x042] = x057[x055];\n343:         x056[x057[x042]] = x042;\n344:         x057[x055] = 0;\n345:       }\n346:     }\n347:   }\n348: \n349:   \n350:   \n351:   function x084(uint x031) internal x071 returns (bool) {\n352:     \n353:     if (x083() > x054) {\n354:       x061 = 0;\n355:       x054 = x083();\n356:     }\n357:     \n358:     \n359:     if (x061 + x031 >= x061 && x061 + x031 <= x053) {\n360:       x061 += x031;\n361:       return true;\n362:     }\n363:     return false;\n364:   }\n365: \n366:   \n367:   function x083() private constant returns (uint) { return now / 1 days; }\n368: \n369:   function x037() internal {\n370:     uint length = x059.length;\n371: \n372:     for (uint x045 = 0; x045 < length; ++x045) {\n373:       delete x062[x059[x045]];\n374: \n375:       if (x059[x045] != 0)\n376:         delete x058[x059[x045]];\n377:     }\n378: \n379:     delete x059;\n380:   }\n381: \n382:   \n383:   address constant x032 = 0xcafecafecafecafecafecafecafecafecafecafe;\n384: \n385:   \n386:   uint public x060;\n387:   \n388:   uint public x055;\n389: \n390:   uint public x053;\n391:   uint public x061;\n392:   uint public x054;\n393: \n394:   \n395:   uint[256] x057;\n396: \n397:   uint constant x034 = 250;\n398:   \n399:   mapping(uint => uint) x056;\n400:   \n401:   mapping(bytes32 => x008) x058;\n402:   bytes32[] x059;\n403: \n404:   \n405:   mapping (bytes32 => x012) x062;\n406: }\n407: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

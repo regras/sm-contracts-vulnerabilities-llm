@@ -1,0 +1,26 @@
+{
+  "contract_id": "smartbugs_denial_of_service_02",
+  "dataset": "smartbugs_curated_no_comments_renamed",
+  "original_path": "dataset/denial_of_service/dos_address.sol",
+  "vulnerabilities": [
+    {
+      "type": "denial_of_service",
+      "lines": [
+        16,
+        17,
+        18
+      ],
+      "function": null,
+      "description": "Condicao que pode bloquear execucao ou progresso do contrato."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

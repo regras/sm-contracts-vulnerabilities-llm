@@ -1,0 +1,57 @@
+{
+  "contract_id": "smartbugs_front_running_04",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 38,
+      "description": "send() return value is ignored; failure is not checked.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 41,
+      "description": "send() return value is ignored; failure is not checked.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 50,
+      "description": "send() return value is ignored; failure is not checked.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 38,
+      "description": "If the send fails, contract state is reset and the ether becomes locked.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 41,
+      "description": "If the send fails, contract state is reset and the ether becomes locked.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 50,
+      "description": "Owner withdraw uses send without checking result, potentially locking funds.",
+      "source": null
+    },
+    {
+      "type": "front_running",
+      "line": 28,
+      "description": "Player's number is stored in a public array before the winner is determined, allowing the second player to see it and choose a winning number.",
+      "source": null
+    }
+  ],
+  "duration_ms": 239202,
+  "tokens_used": {
+    "prompt_tokens": 814,
+    "completion_tokens": 1879,
+    "total_tokens": 2693
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: pragma solidity ^0.4.2;\n8: \n9: contract OddsAndEvens{\n10: \n11:   struct Player {\n12:     address addr;\n13:     uint number;\n14:   }\n15: \n16:   Player[2] public players;         \n17: \n18:   uint8 tot;\n19:   address owner;\n20: \n21:   function OddsAndEvens() {\n22:     owner = msg.sender;\n23:   }\n24: \n25:   function play(uint number) payable{\n26:     if (msg.value != 1 ether) throw;\n27:     \n28:     players[tot] = Player(msg.sender, number);\n29:     tot++;\n30: \n31:     if (tot==2) andTheWinnerIs();\n32:   }\n33: \n34:   function andTheWinnerIs() private {\n35:     bool res ;\n36:     uint n = players[0].number+players[1].number;\n37:     if (n%2==0) {\n38:       res = players[0].addr.send(1800 finney);\n39:     }\n40:     else {\n41:       res = players[1].addr.send(1800 finney);\n42:     }\n43: \n44:     delete players;\n45:     tot=0;\n46:   }\n47: \n48:   function getProfit() {\n49:     if(msg.sender!=owner) throw;\n50:     bool res = msg.sender.send(this.balance);\n51:   }\n52: \n53: }\n54: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

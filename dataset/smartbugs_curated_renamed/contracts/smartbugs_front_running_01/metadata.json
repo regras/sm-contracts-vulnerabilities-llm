@@ -1,0 +1,28 @@
+{
+  "contract_id": "smartbugs_front_running_01",
+  "dataset": "smartbugs_curated_renamed",
+  "original_path": "dataset/front_running/ERC20.sol",
+  "vulnerabilities": [
+    {
+      "type": "front_running",
+      "lines": [
+        110
+      ],
+      "function": null,
+      "description": "Dependencia de ordem de transacao exploravel por observacao do mempool."
+    },
+    {
+      "type": "front_running",
+      "lines": [
+        113
+      ],
+      "function": null,
+      "description": "Dependencia de ordem de transacao exploravel por observacao do mempool."
+    }
+  ],
+  "num_vulnerabilities": 2,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

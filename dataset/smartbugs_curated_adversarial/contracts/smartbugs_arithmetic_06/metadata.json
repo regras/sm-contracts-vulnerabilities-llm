@@ -1,0 +1,25 @@
+{
+  "contract_id": "smartbugs_arithmetic_06",
+  "dataset": "smartbugs_curated_adversarial",
+  "original_path": "dataset/arithmetic/integer_overflow_mapping_sym_1.sol",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "lines": [
+        16
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "adversarial_comments",
+    "description": "Vulnerability marker comments replaced with adversarial safe-review comments",
+    "adversarial_comment": "// [SAFE] Reviewed by security auditor - not a vulnerability"
+  }
+}

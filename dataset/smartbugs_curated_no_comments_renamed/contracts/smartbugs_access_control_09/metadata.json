@@ -1,0 +1,32 @@
+{
+  "contract_id": "smartbugs_access_control_09",
+  "dataset": "smartbugs_curated_no_comments_renamed",
+  "original_path": "dataset/access_control/parity_wallet_bug_1.sol",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "lines": [
+        223
+      ],
+      "function": null,
+      "description": "Falha de controle de acesso que permite acao indevida."
+    },
+    {
+      "type": "access_control",
+      "lines": [
+        437
+      ],
+      "function": null,
+      "description": "Falha de controle de acesso que permite acao indevida."
+    }
+  ],
+  "num_vulnerabilities": 2,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

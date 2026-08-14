@@ -1,0 +1,20 @@
+{
+  "contract_id": "smartbugs_arithmetic_13",
+  "dataset": "smartbugs_curated_renamed",
+  "original_path": "dataset/arithmetic/timelock.sol",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "lines": [
+        22
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

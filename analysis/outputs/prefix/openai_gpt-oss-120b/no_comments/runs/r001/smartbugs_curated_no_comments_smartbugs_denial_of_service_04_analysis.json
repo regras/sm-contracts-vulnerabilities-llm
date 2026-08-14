@@ -1,0 +1,21 @@
+{
+  "contract_id": "smartbugs_denial_of_service_04",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "denial_of_service",
+      "line": 17,
+      "description": "The function pushes 350 addresses to storage in a loop; each SSTORE is costly and can cause the transaction to exceed the block gas limit when the array is near its size limit, leading to out‑of‑gas reverts and effectively DoS the contract.",
+      "source": null
+    }
+  ],
+  "duration_ms": 747441,
+  "tokens_used": {
+    "prompt_tokens": 617,
+    "completion_tokens": 886,
+    "total_tokens": 1503
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: \n8: pragma solidity ^0.4.25;\n9: \n10: contract DosOneFunc {\n11: \n12:     address[] listAddresses;\n13: \n14:     function ifillArray() public returns (bool){\n15:         if(listAddresses.length<1500) {\n16:             \n17:             for(uint i=0;i<350;i++) {\n18:                 listAddresses.push(msg.sender);\n19:             }\n20:             return true;\n21: \n22:         } else {\n23:             listAddresses = new address[](0);\n24:             return false;\n25:         }\n26:     }\n27: }\n28: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

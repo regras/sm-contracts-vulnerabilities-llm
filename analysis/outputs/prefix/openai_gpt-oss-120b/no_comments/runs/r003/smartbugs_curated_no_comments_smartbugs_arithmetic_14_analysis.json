@@ -1,0 +1,27 @@
+{
+  "contract_id": "smartbugs_arithmetic_14",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 20,
+      "description": "The require check `balances[msg.sender] - _value >= 0` does not prevent underflow because subtraction on unsigned integers wraps around, making the condition always true.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 22,
+      "description": "Subtracting `_value` from `balances[msg.sender]` can underflow, allowing a sender to obtain a huge balance if `_value` exceeds the current balance.",
+      "source": null
+    }
+  ],
+  "duration_ms": 5484,
+  "tokens_used": {
+    "prompt_tokens": 670,
+    "completion_tokens": 746,
+    "total_tokens": 1416
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7:  pragma solidity ^0.4.18;\n8: \n9:  contract Token {\n10: \n11:    mapping(address => uint) balances;\n12:    uint public totalSupply;\n13: \n14:    function Token(uint _initialSupply) {\n15:      balances[msg.sender] = totalSupply = _initialSupply;\n16:    }\n17: \n18:    function transfer(address _to, uint _value) public returns (bool) {\n19:      \n20:      require(balances[msg.sender] - _value >= 0);\n21:      \n22:      balances[msg.sender] -= _value;\n23:      balances[_to] += _value;\n24:      return true;\n25:    }\n26: \n27:    function balanceOf(address _owner) public constant returns (uint balance) {\n28:      return balances[_owner];\n29:    }\n30:  }\n31: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

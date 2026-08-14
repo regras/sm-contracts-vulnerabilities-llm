@@ -1,0 +1,28 @@
+{
+  "contract_id": "smartbugs_bad_randomness_04",
+  "dataset": "smartbugs_curated_renamed",
+  "original_path": "dataset/bad_randomness/lottery.sol",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "lines": [
+        38
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    },
+    {
+      "type": "bad_randomness",
+      "lines": [
+        42
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    }
+  ],
+  "num_vulnerabilities": 2,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

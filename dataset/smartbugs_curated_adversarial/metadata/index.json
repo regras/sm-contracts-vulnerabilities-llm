@@ -1,0 +1,1007 @@
+{
+  "dataset": "smartbugs_curated_adversarial",
+  "total_contracts": 143,
+  "contracts": [
+    {
+      "contract_id": "smartbugs_access_control_01",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_02",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_03",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_04",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_05",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_06",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_07",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_08",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_09",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_10",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_11",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_12",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_13",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_14",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_15",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_16",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_17",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_access_control_18",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "access_control"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_01",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_02",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_03",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_04",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_05",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_06",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_07",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_08",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_09",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_10",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_11",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_12",
+      "num_vulnerabilities": 6,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_13",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_14",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_arithmetic_15",
+      "num_vulnerabilities": 3,
+      "vulnerability_types": [
+        "arithmetic"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_bad_randomness_01",
+      "num_vulnerabilities": 3,
+      "vulnerability_types": [
+        "bad_randomness"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_bad_randomness_02",
+      "num_vulnerabilities": 6,
+      "vulnerability_types": [
+        "bad_randomness"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_bad_randomness_03",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "bad_randomness"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_bad_randomness_04",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "bad_randomness"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_bad_randomness_05",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "bad_randomness"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_bad_randomness_06",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "bad_randomness"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_bad_randomness_07",
+      "num_vulnerabilities": 4,
+      "vulnerability_types": [
+        "bad_randomness"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_bad_randomness_08",
+      "num_vulnerabilities": 12,
+      "vulnerability_types": [
+        "bad_randomness"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_denial_of_service_01",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "denial_of_service"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_denial_of_service_02",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "denial_of_service"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_denial_of_service_03",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "denial_of_service"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_denial_of_service_04",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "denial_of_service"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_denial_of_service_05",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "denial_of_service"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_denial_of_service_06",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "denial_of_service"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_front_running_01",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "front_running"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_front_running_02",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "front_running"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_front_running_03",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "front_running"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_front_running_04",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "front_running"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_other_01",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "other"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_other_02",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "other"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_other_03",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "other"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_01",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_02",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_03",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_04",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_05",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_06",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_07",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_08",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_09",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_10",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_11",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_12",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_13",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_14",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_15",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_16",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_17",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_18",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_19",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_20",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_21",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_22",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_23",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_24",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_25",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_26",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_27",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_28",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_29",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_30",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_reentrancy_31",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "reentrancy"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_short_addresses_01",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "short_addresses"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_time_manipulation_01",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "time_manipulation"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_time_manipulation_02",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "time_manipulation"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_time_manipulation_03",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "time_manipulation"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_time_manipulation_04",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "time_manipulation"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_time_manipulation_05",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "time_manipulation"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_01",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_02",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_03",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_04",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_05",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_06",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_07",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_08",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_09",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_10",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_11",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_12",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_13",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_14",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_15",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_16",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_17",
+      "num_vulnerabilities": 3,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_18",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_19",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_20",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_21",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_22",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_23",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_24",
+      "num_vulnerabilities": 4,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_25",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_26",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_27",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_28",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_29",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_30",
+      "num_vulnerabilities": 5,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_31",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_32",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_33",
+      "num_vulnerabilities": 3,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_34",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_35",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_36",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_37",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_38",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_39",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_40",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_41",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_42",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_43",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_44",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_45",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_46",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_47",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_48",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_49",
+      "num_vulnerabilities": 4,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_50",
+      "num_vulnerabilities": 2,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_51",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    },
+    {
+      "contract_id": "smartbugs_unchecked_low_level_calls_52",
+      "num_vulnerabilities": 1,
+      "vulnerability_types": [
+        "unchecked_low_level_calls"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "contract_id": "smartbugs_other_01",
+  "dataset": "smartbugs_curated_no_comments_renamed",
+  "original_path": "dataset/other/crypto_roulette.sol",
+  "vulnerabilities": [
+    {
+      "type": "other",
+      "lines": [
+        40,
+        41,
+        42
+      ],
+      "function": null,
+      "description": "Padrao vulneravel diverso documentado no dataset original."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

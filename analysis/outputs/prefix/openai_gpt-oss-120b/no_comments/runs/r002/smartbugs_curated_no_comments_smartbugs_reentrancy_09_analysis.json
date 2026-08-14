@@ -1,0 +1,33 @@
+{
+  "contract_id": "smartbugs_reentrancy_09",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "reentrancy",
+      "line": 29,
+      "description": "External call `msg.sender.call.value(_am)()` is performed before the user's balance is reduced, enabling a re‑entrancy attack where the caller can recursively invoke `Collect` and drain funds.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 16,
+      "description": "`acc.balance += msg.value;` adds without overflow protection; in Solidity ^0.4.25 arithmetic overflow is unchecked and could wrap, allowing balance manipulation.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 17,
+      "description": "Uses `now` (block.timestamp) to set `unlockTime`; miners can influence the timestamp within a block, potentially allowing premature unlocking of funds.",
+      "source": null
+    }
+  ],
+  "duration_ms": 7029,
+  "tokens_used": {
+    "prompt_tokens": 995,
+    "completion_tokens": 1123,
+    "total_tokens": 2118
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: pragma solidity ^0.4.25;\n8: \n9: contract W_WALLET\n10: {\n11:     function Put(uint _unlockTime)\n12:     public\n13:     payable\n14:     {\n15:         var acc = Acc[msg.sender];\n16:         acc.balance += msg.value;\n17:         acc.unlockTime = _unlockTime>now?_unlockTime:now;\n18:         LogFile.AddMessage(msg.sender,msg.value,\"Put\");\n19:     }\n20: \n21:     function Collect(uint _am)\n22:     public\n23:     payable\n24:     {\n25:         var acc = Acc[msg.sender];\n26:         if( acc.balance>=MinSum && acc.balance>=_am && now>acc.unlockTime)\n27:         {\n28:             \n29:             if(msg.sender.call.value(_am)())\n30:             {\n31:                 acc.balance-=_am;\n32:                 LogFile.AddMessage(msg.sender,_am,\"Collect\");\n33:             }\n34:         }\n35:     }\n36: \n37:     function() \n38:     public \n39:     payable\n40:     {\n41:         Put(0);\n42:     }\n43: \n44:     struct Holder   \n45:     {\n46:         uint unlockTime;\n47:         uint balance;\n48:     }\n49: \n50:     mapping (address => Holder) public Acc;\n51: \n52:     Log LogFile;\n53: \n54:     uint public MinSum = 1 ether;    \n55: \n56:     function W_WALLET(address log) public{\n57:         LogFile = Log(log);\n58:     }\n59: }\n60: \n61: \n62: contract Log \n63: {\n64:     struct Message\n65:     {\n66:         address Sender;\n67:         string  Data;\n68:         uint Val;\n69:         uint  Time;\n70:     }\n71: \n72:     Message[] public History;\n73: \n74:     Message LastMsg;\n75: \n76:     function AddMessage(address _adr,uint _val,string _data)\n77:     public\n78:     {\n79:         LastMsg.Sender = _adr;\n80:         LastMsg.Time = now;\n81:         LastMsg.Val = _val;\n82:         LastMsg.Data = _data;\n83:         History.push(LastMsg);\n84:     }\n85: }\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

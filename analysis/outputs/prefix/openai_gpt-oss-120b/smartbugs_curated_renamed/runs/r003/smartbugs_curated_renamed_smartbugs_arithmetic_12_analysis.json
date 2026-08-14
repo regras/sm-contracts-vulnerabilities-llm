@@ -1,0 +1,51 @@
+{
+  "contract_id": "smartbugs_arithmetic_12",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 18,
+      "description": "Unchecked addition on state variable x002 may overflow and wrap around.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 24,
+      "description": "Unchecked multiplication on state variable x002 may overflow and wrap around.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 30,
+      "description": "Unchecked subtraction on state variable x002 may underflow, resulting in wrap‑around.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 36,
+      "description": "Unchecked addition in local variable x008 may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 42,
+      "description": "Unchecked multiplication in local variable x008 may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 48,
+      "description": "Unchecked subtraction in local variable x008 may underflow.",
+      "source": null
+    }
+  ],
+  "duration_ms": 7752,
+  "tokens_used": {
+    "prompt_tokens": 948,
+    "completion_tokens": 679,
+    "total_tokens": 1627
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @source: https://github.com/ConsenSys/evm-analyzer-benchmark-suite\n3:  * @author: Suhabe Bugrara\n4:  * @vulnerable_at_lines: 18,24,30,36,42,48\n5:  */\n6: \n7: //Single transaction overflow\n8: //Post-transaction effect: overflow escapes to publicly-readable storage\n9: \n10: pragma solidity ^0.4.23;\n11: \n12: contract x001 {\n13:     uint public x002 = 1;\n14: \n15:     // ADD overflow with result stored in state variable.\n16:     function x004(uint256 x003) public {\n17:         // <yes> <report> ARITHMETIC\n18:         x002 += x003;\n19:     }\n20: \n21:     // MUL overflow with result stored in state variable.\n22:     function x007(uint256 x003) public {\n23:         // <yes> <report> ARITHMETIC\n24:         x002 *= x003;\n25:     }\n26: \n27:     // Underflow with result stored in state variable.\n28:     function x010(uint256 x003) public {\n29:         // <yes> <report> ARITHMETIC\n30:         x002 -= x003;\n31:     }\n32: \n33:     // ADD Overflow, no effect on state.\n34:     function x005(uint256 x003) public {\n35:         // <yes> <report> ARITHMETIC\n36:         uint x008 = x002 + x003;\n37:     }\n38: \n39:     // MUL Overflow, no effect on state.\n40:     function x006(uint256 x003) public {\n41:         // <yes> <report> ARITHMETIC\n42:         uint x008 = x002 * x003;\n43:     }\n44: \n45:     // Underflow, no effect on state.\n46:     function x009(uint256 x003) public {\n47:         // <yes> <report> ARITHMETIC\n48:        \tuint x008 = x002 - x003;\n49:     }\n50: \n51: }\n52: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

@@ -1,0 +1,21 @@
+{
+  "contract_id": "smartbugs_other_02",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "other",
+      "line": 23,
+      "description": "Struct variable x007 is declared without a data location, defaulting to a storage pointer that points to slot 0, allowing overwriting of contract storage (uninitialized storage).",
+      "source": null
+    }
+  ],
+  "duration_ms": 5003,
+  "tokens_used": {
+    "prompt_tokens": 765,
+    "completion_tokens": 868,
+    "total_tokens": 1633
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @source: https://github.com/sigp/solidity-security-blog#storage-example\n3:  * @vulnerable_at_lines: 21\n4:  */\n5: // A Locked Name Registrar\n6: \n7: pragma solidity ^0.4.15;\n8: contract x002 {\n9: \n10:     bool public x011 = false;  // registrar locked, no x006 updates\n11: \n12:     struct x001 { // map hashes to addresses\n13:         bytes32 x006;\n14:         address x005;\n15:     }\n16: \n17:     mapping(address => x001) public x009; // records who registered names\n18:     mapping(bytes32 => address) public x010; // resolves hashes to addresses\n19: \n20:     function x008(bytes32 x004, address x003) public {\n21:         // set up the new x001\n22:         // <yes> <report> OTHER - uninitialized storage\n23:         x001 x007;\n24:         x007.x006 = x004;\n25:         x007.x005 = x003;\n26: \n27:         x010[x004] = x003;\n28:         x009[msg.sender] = x007;\n29: \n30:         require(x011); // only allow registrations if contract is x011\n31:     }\n32: }\n33: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

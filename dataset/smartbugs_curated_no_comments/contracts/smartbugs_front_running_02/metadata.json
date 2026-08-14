@@ -1,0 +1,24 @@
+{
+  "contract_id": "smartbugs_front_running_02",
+  "dataset": "smartbugs_curated_no_comments",
+  "original_path": "dataset/front_running/FindThisHash.sol",
+  "vulnerabilities": [
+    {
+      "type": "front_running",
+      "lines": [
+        17
+      ],
+      "function": null,
+      "description": "Dependencia de ordem de transacao exploravel por observacao do mempool."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

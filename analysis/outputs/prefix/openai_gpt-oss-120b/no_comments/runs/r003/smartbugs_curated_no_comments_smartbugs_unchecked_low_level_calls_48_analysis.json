@@ -1,0 +1,51 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_48",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 146,
+      "description": "Adding ticketsCount to rounds[roundIndex].ticketsCount without overflow checks may overflow the uint value.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 109,
+      "description": "winner.send(subpot) return value is ignored; a failed send could lock the payout.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 141,
+      "description": "msg.sender.send(msg.value-value) return value is ignored; a failed refund could cause loss of ether.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 109,
+      "description": "External call to winner is performed before marking the sub‑pot as cashed, allowing a re‑entrancy attack to claim the same sub‑pot multiple times.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 62,
+      "description": "Loop over the dynamic buyers array may run out of gas when many buyers exist, preventing cash() from completing.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 56,
+      "description": "Random winner is derived from blockhash of a future block, which is manipulable by miners and only available for recent blocks.",
+      "source": null
+    }
+  ],
+  "duration_ms": 8775,
+  "tokens_used": {
+    "prompt_tokens": 1745,
+    "completion_tokens": 1247,
+    "total_tokens": 2992
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: \n8: pragma solidity ^0.4.0;\n9: \n10:  contract Lotto {\n11: \n12:      uint constant public blocksPerRound = 6800;\n13:      \n14: \n15:      uint constant public ticketPrice = 100000000000000000;\n16:      \n17: \n18:      uint constant public blockReward = 5000000000000000000;\n19: \n20:      function getBlocksPerRound() constant returns(uint){ return blocksPerRound; }\n21:      function getTicketPrice() constant returns(uint){ return ticketPrice; }\n22:      \n23: \n24:      struct Round {\n25:          address[] buyers;\n26:          uint pot;\n27:          uint ticketsCount;\n28:          mapping(uint=>bool) isCashed;\n29:          mapping(address=>uint) ticketsCountByBuyer;\n30:      }\n31:      mapping(uint => Round) rounds;\n32:      \n33: \n34:      function getRoundIndex() constant returns (uint){\n35:          \n36: \n37:          return block.number/blocksPerRound;\n38:      }\n39: \n40:      function getIsCashed(uint roundIndex,uint subpotIndex) constant returns (bool){\n41:          \n42: \n43:          return rounds[roundIndex].isCashed[subpotIndex];\n44:      }\n45: \n46: \n47:      function calculateWinner(uint roundIndex, uint subpotIndex) constant returns(address){\n48:          \n49: \n50:          var decisionBlockNumber = getDecisionBlockNumber(roundIndex,subpotIndex);\n51: \n52:          if(decisionBlockNumber>block.number)\n53:              return;\n54:          \n55: \n56:          var decisionBlockHash = getHashOfBlock(decisionBlockNumber);\n57:          var winningTicketIndex = decisionBlockHash%rounds[roundIndex].ticketsCount;\n58:          \n59: \n60:          var ticketIndex = uint256(0);\n61: \n62:          for(var buyerIndex = 0; buyerIndex<rounds[roundIndex].buyers.length; buyerIndex++){\n63:              var buyer = rounds[roundIndex].buyers[buyerIndex];\n64:              ticketIndex+=rounds[roundIndex].ticketsCountByBuyer[buyer];\n65: \n66:              if(ticketIndex>winningTicketIndex){\n67:                  return buyer;\n68:              }\n69:          }\n70:      }\n71: \n72:      function getDecisionBlockNumber(uint roundIndex,uint subpotIndex) constant returns (uint){\n73:          return ((roundIndex+1)*blocksPerRound)+subpotIndex;\n74:      }\n75: \n76:      function getSubpotsCount(uint roundIndex) constant returns(uint){\n77:          var subpotsCount = rounds[roundIndex].pot/blockReward;\n78: \n79:          if(rounds[roundIndex].pot%blockReward>0)\n80:              subpotsCount++;\n81: \n82:          return subpotsCount;\n83:      }\n84: \n85:      function getSubpot(uint roundIndex) constant returns(uint){\n86:          return rounds[roundIndex].pot/getSubpotsCount(roundIndex);\n87:      }\n88: \n89:      function cash(uint roundIndex, uint subpotIndex){\n90: \n91:          var subpotsCount = getSubpotsCount(roundIndex);\n92: \n93:          if(subpotIndex>=subpotsCount)\n94:              return;\n95: \n96:          var decisionBlockNumber = getDecisionBlockNumber(roundIndex,subpotIndex);\n97: \n98:          if(decisionBlockNumber>block.number)\n99:              return;\n100: \n101:          if(rounds[roundIndex].isCashed[subpotIndex])\n102:              return;\n103:          \n104: \n105:          var winner = calculateWinner(roundIndex,subpotIndex);\n106:          var subpot = getSubpot(roundIndex);\n107: \n108:          \n109:          winner.send(subpot);\n110: \n111:          rounds[roundIndex].isCashed[subpotIndex] = true;\n112:          \n113:      }\n114: \n115:      function getHashOfBlock(uint blockIndex) constant returns(uint){\n116:          return uint(block.blockhash(blockIndex));\n117:      }\n118: \n119:      function getBuyers(uint roundIndex,address buyer) constant returns (address[]){\n120:          return rounds[roundIndex].buyers;\n121:      }\n122: \n123:      function getTicketsCountByBuyer(uint roundIndex,address buyer) constant returns (uint){\n124:          return rounds[roundIndex].ticketsCountByBuyer[buyer];\n125:      }\n126: \n127:      function getPot(uint roundIndex) constant returns(uint){\n128:          return rounds[roundIndex].pot;\n129:      }\n130: \n131:      function() {\n132:          \n133: \n134:          var roundIndex = getRoundIndex();\n135:          var value = msg.value-(msg.value%ticketPrice);\n136: \n137:          if(value==0) return;\n138: \n139:          if(value<msg.value){\n140:              \n141:              msg.sender.send(msg.value-value);\n142:          }\n143:          \n144: \n145:          var ticketsCount = value/ticketPrice;\n146:          rounds[roundIndex].ticketsCount+=ticketsCount;\n147: \n148:          if(rounds[roundIndex].ticketsCountByBuyer[msg.sender]==0){\n149:              var buyersLength = rounds[roundIndex].buyers.length++;\n150:              rounds[roundIndex].buyers[buyersLength] = msg.sender;\n151:          }\n152: \n153:          rounds[roundIndex].ticketsCountByBuyer[msg.sender]+=ticketsCount;\n154:          rounds[roundIndex].ticketsCount+=ticketsCount;\n155:          \n156: \n157:          rounds[roundIndex].pot+=value;\n158:          \n159: \n160:      }\n161: \n162:  }\n163: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

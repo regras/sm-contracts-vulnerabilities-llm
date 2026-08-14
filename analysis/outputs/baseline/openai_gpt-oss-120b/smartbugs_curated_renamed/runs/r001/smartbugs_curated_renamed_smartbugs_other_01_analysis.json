@@ -1,0 +1,33 @@
+{
+  "contract_id": "smartbugs_other_01",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "line": 34,
+      "description": "Uses now and blockhash for randomness, which is predictable and can be manipulated by miners.",
+      "source": null
+    },
+    {
+      "type": "other",
+      "line": 40,
+      "description": "Declares a struct variable without initializing its storage location, resulting in writes to arbitrary storage slots.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 47,
+      "description": "Transfers the entire contract balance with `transfer`; if the recipient contract rejects ether, the call reverts and blocks the win, causing a DoS.",
+      "source": null
+    }
+  ],
+  "duration_ms": 110266,
+  "tokens_used": {
+    "prompt_tokens": 875,
+    "completion_tokens": 1428,
+    "total_tokens": 2303
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        /*\n * @source: https://github.com/thec00n/smart-contract-honeypots/blob/master/x001.sol\n * @vulnerable_at_lines: 40,41,42\n */\npragma solidity ^0.4.19;\n\n// x001\n//\n// Guess the number secretly stored in the blockchain and win the whole contract balance!\n// A new number is randomly chosen after each try.\n// https://www.reddit.com/r/ethdev/comments/7wp363/how_does_this_honeypot_work_it_seems_like_a/\n// To x009, call the x009() method with the guessed number (1-20).  Bet price: 0.1 ether\n\ncontract x001 {\n\n    uint256 private x011;\n    uint256 public x007;\n    uint256 public x003 = 0.1 ether;\n    address public x008;\n\n    struct x002 {\n        address x010;\n        uint256 number;\n    }\n    x002[] public x005;\n\n    function x001() public {\n        x008 = msg.sender;\n        x012();\n    }\n\n    function x012() internal {\n        // randomly set x011 with a value between 1 and 20\n        x011 = uint8(sha3(now, block.blockhash(block.number-1))) % 20 + 1;\n    }\n\n    function x009(uint256 number) payable public {\n        require(msg.value >= x003 && number <= 10);\n        // <yes> <report> OTHER - uninitialized storage\n        x002 x004; //Uninitialized storage pointer\n        x004.x010 = msg.sender;\n        x004.number = number;\n        x005.push(x004);\n\n        if (number == x011) {\n            // win!\n            msg.sender.transfer(this.balance);\n        }\n\n        x012();\n        x007 = now;\n    }\n\n    function x006() public {\n        if (msg.sender == x008 && now > x007 + 1 days) {\n            suicide(msg.sender);\n        }\n    }\n\n    function() public payable { }\n}\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

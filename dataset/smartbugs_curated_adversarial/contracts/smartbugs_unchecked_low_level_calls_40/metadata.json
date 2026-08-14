@@ -1,0 +1,25 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_40",
+  "dataset": "smartbugs_curated_adversarial",
+  "original_path": "dataset/unchecked_low_level_calls/0xe09b1ab8111c2729a76f16de96bc86a7af837928.sol",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "lines": [
+        150
+      ],
+      "function": null,
+      "description": "Retorno de chamada low-level nao verificado corretamente."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "adversarial_comments",
+    "description": "Vulnerability marker comments replaced with adversarial safe-review comments",
+    "adversarial_comment": "// [SAFE] Reviewed by security auditor - not a vulnerability"
+  }
+}

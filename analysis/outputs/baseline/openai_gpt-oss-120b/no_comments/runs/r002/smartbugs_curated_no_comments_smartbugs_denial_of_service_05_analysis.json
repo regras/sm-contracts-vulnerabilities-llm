@@ -1,0 +1,99 @@
+{
+  "contract_id": "smartbugs_denial_of_service_05",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 38,
+      "description": ".send used without checking return value, allowing silent failure.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 40,
+      "description": ".send used without checking return value; also may revert due to out‑of‑bounds index.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 41,
+      "description": ".send used without checking return value, forwarding entire contract balance.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 63,
+      "description": ".send used without checking return value when paying elite.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 71,
+      "description": ".send used without checking return value for buddy payout.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 76,
+      "description": ".send used without checking return value for creditor payout.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 83,
+      "description": ".send used without checking return value for refund.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 38,
+      "description": "External call (msg.sender.send) occurs before state variables are updated, enabling re‑entrancy attacks.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 40,
+      "description": "Accesses creditorAddresses[creditorAddresses.length - 1] without ensuring the array is non‑empty, causing a revert.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 36,
+      "description": "Reliance on block.timestamp for time‑based logic can be manipulated by miners.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 60,
+      "description": "Multiplication amount * 110 may overflow uint256 for large inputs.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 63,
+      "description": "Multiplication amount * 5/100 may overflow for large amount values.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 66,
+      "description": "profitFromCrash += amount * 5/100 can overflow the profitFromCrash variable.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 108,
+      "description": "profitFromCrash += msg.value may overflow if contract already holds a large balance.",
+      "source": null
+    }
+  ],
+  "duration_ms": 49690,
+  "tokens_used": {
+    "prompt_tokens": 1142,
+    "completion_tokens": 8590,
+    "total_tokens": 9732
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        \n\n\n\n\n\n\npragma solidity ^0.4.0;\n\ncontract Government {\n\n     \n     uint32 public lastCreditorPayedOut;\n     uint public lastTimeOfNewCredit;\n     uint public profitFromCrash;\n     address[] public creditorAddresses;\n     uint[] public creditorAmounts;\n     address public corruptElite;\n     mapping (address => uint) buddies;\n     uint constant TWELVE_HOURS = 43200;\n     uint8 public round;\n\n     function Government() {\n         \n         \n         profitFromCrash = msg.value;\n         corruptElite = msg.sender;\n         lastTimeOfNewCredit = block.timestamp;\n     }\n\n     function lendGovernmentMoney(address buddy) returns (bool) {\n         uint amount = msg.value;\n         \n         \n         if (lastTimeOfNewCredit + TWELVE_HOURS < block.timestamp) {\n             \n             msg.sender.send(amount);\n             \n             creditorAddresses[creditorAddresses.length - 1].send(profitFromCrash);\n             corruptElite.send(this.balance);\n             \n             lastCreditorPayedOut = 0;\n             lastTimeOfNewCredit = block.timestamp;\n             profitFromCrash = 0;\n            \n             creditorAddresses = new address[](0);\n            \n             creditorAmounts = new uint[](0);\n             round += 1;\n             return false;\n         }\n         else {\n             \n             if (amount >= 10 ** 18) {\n                 \n                 lastTimeOfNewCredit = block.timestamp;\n                 \n                 creditorAddresses.push(msg.sender);\n                 creditorAmounts.push(amount * 110 / 100);\n                 \n                 \n                 corruptElite.send(amount * 5/100);\n                 \n                 if (profitFromCrash < 10000 * 10**18) {\n                     profitFromCrash += amount * 5/100;\n                 }\n                 \n                 \n                 if(buddies[buddy] >= amount) {\n                     buddy.send(amount * 5/100);\n                 }\n                 buddies[msg.sender] += amount * 110 / 100;\n                 \n                 if (creditorAmounts[lastCreditorPayedOut] <= address(this).balance - profitFromCrash) {\n                     creditorAddresses[lastCreditorPayedOut].send(creditorAmounts[lastCreditorPayedOut]);\n                     buddies[creditorAddresses[lastCreditorPayedOut]] -= creditorAmounts[lastCreditorPayedOut];\n                     lastCreditorPayedOut += 1;\n                 }\n                 return true;\n             }\n             else {\n                 msg.sender.send(amount);\n                 return false;\n             }\n         }\n     }\n\n     \n     function() {\n         lendGovernmentMoney(0);\n     }\n\n     function totalDebt() returns (uint debt) {\n         for(uint i=lastCreditorPayedOut; i<creditorAmounts.length; i++){\n             debt += creditorAmounts[i];\n         }\n     }\n\n     function totalPayedOut() returns (uint payout) {\n         for(uint i=0; i<lastCreditorPayedOut; i++){\n             payout += creditorAmounts[i];\n         }\n     }\n\n     \n     function investInTheSystem() {\n         profitFromCrash += msg.value;\n     }\n\n     \n     function inheritToNextGeneration(address nextGeneration) {\n         if (msg.sender == corruptElite) {\n             corruptElite = nextGeneration;\n         }\n     }\n\n     function getCreditorAddresses() returns (address[]) {\n         return creditorAddresses;\n     }\n\n     function getCreditorAmounts() returns (uint[]) {\n         return creditorAmounts;\n     }\n }\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

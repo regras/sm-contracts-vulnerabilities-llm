@@ -1,0 +1,33 @@
+{
+  "contract_id": "smartbugs_arithmetic_13",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 16,
+      "description": "Addition to balances without overflow check can wrap, allowing balance manipulation.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 22,
+      "description": "Increasing lockTime via unchecked addition may overflow, resetting lockTime and enabling immediate withdrawal.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 27,
+      "description": "Reliance on block.timestamp (now) for lock enforcement allows miners to manipulate the timestamp within a small range to bypass the lock.",
+      "source": null
+    }
+  ],
+  "duration_ms": 4179,
+  "tokens_used": {
+    "prompt_tokens": 689,
+    "completion_tokens": 670,
+    "total_tokens": 1359
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: \n8:  pragma solidity ^0.4.10;\n9:  \n10:  contract TimeLock {\n11: \n12:      mapping(address => uint) public balances;\n13:      mapping(address => uint) public lockTime;\n14: \n15:      function deposit() public payable {\n16:          balances[msg.sender] += msg.value;\n17:          lockTime[msg.sender] = now + 1 weeks;\n18:      }\n19: \n20:      function increaseLockTime(uint _secondsToIncrease) public {\n21:          \n22:          lockTime[msg.sender] += _secondsToIncrease;\n23:      }\n24: \n25:      function withdraw() public {\n26:          require(balances[msg.sender] > 0);\n27:          require(now > lockTime[msg.sender]);\n28:          uint transferValue = balances[msg.sender];\n29:          balances[msg.sender] = 0;\n30:          msg.sender.transfer(transferValue);\n31:      }\n32:  }\n33: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

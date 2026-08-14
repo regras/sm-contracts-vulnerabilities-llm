@@ -1,0 +1,87 @@
+{
+  "contract_id": "smartbugs_arithmetic_12",
+  "dataset_id": "smartbugs_curated_no_comments_renamed",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 18,
+      "description": "Addition of x002 and x003 can overflow without SafeMath checks.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 24,
+      "description": "Multiplication of x002 and x003 can overflow without SafeMath checks.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 30,
+      "description": "Subtraction of x003 from x002 can underflow without SafeMath checks.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 36,
+      "description": "Local addition of x002 and x003 can overflow without SafeMath checks.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 42,
+      "description": "Local multiplication of x002 and x003 can overflow without SafeMath checks.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 48,
+      "description": "Local subtraction of x003 from x002 can underflow without SafeMath checks.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 16,
+      "description": "Public function x004 allows any caller to modify state variable x002 without restriction.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 22,
+      "description": "Public function x007 allows any caller to modify state variable x002 without restriction.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 28,
+      "description": "Public function x010 allows any caller to modify state variable x002 without restriction.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 34,
+      "description": "Public function x005 allows any caller to read and compute with state variable x002 without restriction.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 40,
+      "description": "Public function x006 allows any caller to read and compute with state variable x002 without restriction.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 46,
+      "description": "Public function x009 allows any caller to read and compute with state variable x002 without restriction.",
+      "source": null
+    }
+  ],
+  "duration_ms": 6055,
+  "tokens_used": {
+    "prompt_tokens": 749,
+    "completion_tokens": 1134,
+    "total_tokens": 1883
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: \n8: \n9: \n10: pragma solidity ^0.4.23;\n11: \n12: contract x001 {\n13:     uint public x002 = 1;\n14: \n15:     \n16:     function x004(uint256 x003) public {\n17:         \n18:         x002 += x003;\n19:     }\n20: \n21:     \n22:     function x007(uint256 x003) public {\n23:         \n24:         x002 *= x003;\n25:     }\n26: \n27:     \n28:     function x010(uint256 x003) public {\n29:         \n30:         x002 -= x003;\n31:     }\n32: \n33:     \n34:     function x005(uint256 x003) public {\n35:         \n36:         uint x008 = x002 + x003;\n37:     }\n38: \n39:     \n40:     function x006(uint256 x003) public {\n41:         \n42:         uint x008 = x002 * x003;\n43:     }\n44: \n45:     \n46:     function x009(uint256 x003) public {\n47:         \n48:        \tuint x008 = x002 - x003;\n49:     }\n50: \n51: }\n52: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

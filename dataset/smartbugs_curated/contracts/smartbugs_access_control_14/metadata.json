@@ -1,0 +1,21 @@
+{
+  "contract_id": "smartbugs_access_control_14",
+  "dataset": "smartbugs_curated",
+  "original_path": "dataset/access_control/simple_suicide.sol",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "lines": [
+        12,
+        13
+      ],
+      "function": null,
+      "description": "Falha de controle de acesso que permite acao indevida."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

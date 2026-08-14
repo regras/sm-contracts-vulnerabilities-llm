@@ -1,0 +1,39 @@
+{
+  "contract_id": "smartbugs_arithmetic_13",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 22,
+      "description": "x006[msg.sender] += x002; can overflow uint256 because Solidity ^0.4.10 lacks built‑in overflow checks, allowing the timestamp lock to wrap and be bypassed.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 17,
+      "description": "x006[msg.sender] = now + 1 weeks; relies on block.timestamp, which miners can slightly manipulate, affecting the intended lock period.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 27,
+      "description": "require(now > x006[msg.sender]); uses block.timestamp for a security condition, making the contract vulnerable to timestamp manipulation.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 30,
+      "description": "msg.sender.transfer(x007); forwards only 2300 gas and reverts on failure, enabling a denial‑of‑service if the recipient's fallback function consumes more gas.",
+      "source": null
+    }
+  ],
+  "duration_ms": 9046,
+  "tokens_used": {
+    "prompt_tokens": 738,
+    "completion_tokens": 935,
+    "total_tokens": 1673
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @source: https://github.com/sigp/solidity-security-blog\n3:  * @author: -\n4:  * @vulnerable_at_lines: 22\n5:  */\n6: \n7: //added pragma version\n8:  pragma solidity ^0.4.10;\n9:  \n10:  contract x001 {\n11: \n12:      mapping(address => uint) public x003;\n13:      mapping(address => uint) public x006;\n14: \n15:      function x004() public payable {\n16:          x003[msg.sender] += msg.value;\n17:          x006[msg.sender] = now + 1 weeks;\n18:      }\n19: \n20:      function x005(uint x002) public {\n21:          // <yes> <report> ARITHMETIC\n22:          x006[msg.sender] += x002;\n23:      }\n24: \n25:      function x008() public {\n26:          require(x003[msg.sender] > 0);\n27:          require(now > x006[msg.sender]);\n28:          uint x007 = x003[msg.sender];\n29:          x003[msg.sender] = 0;\n30:          msg.sender.transfer(x007);\n31:      }\n32:  }\n33: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

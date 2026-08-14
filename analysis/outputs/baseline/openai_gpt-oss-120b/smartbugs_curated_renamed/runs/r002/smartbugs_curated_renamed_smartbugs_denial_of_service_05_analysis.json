@@ -1,0 +1,111 @@
+{
+  "contract_id": "smartbugs_denial_of_service_05",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "reentrancy",
+      "line": 37,
+      "description": "External call to msg.sender via .send occurs before contract state is updated, allowing re‑entrancy through the fallback function.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 37,
+      "description": ".send return value is ignored; failure is not handled.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 39,
+      "description": ".send to the last creditor (x007[x007.length - 1]) ignores the boolean return value.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 39,
+      "description": "If x007 is empty, accessing x007[x007.length - 1] throws, blocking the function.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 40,
+      "description": ".send to x006 (owner) ignores the return value.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 62,
+      "description": ".send to x006 (elite) ignores the return value.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 70,
+      "description": ".send to x005 ignores the return value.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 75,
+      "description": ".send to a creditor (x007[x015]) ignores the return value.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 75,
+      "description": "Accesses x008[x015] and x007[x015] without bounds checking; out‑of‑range index reverts the transaction.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 82,
+      "description": ".send to msg.sender in the else branch ignores the return value.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 59,
+      "description": "Multiplication x003 * 110 can overflow the 256‑bit integer range.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 62,
+      "description": "Multiplication x003 * 5 may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 65,
+      "description": "Multiplication x003 * 5 may overflow when added to x020.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 70,
+      "description": "Multiplication x003 * 5 may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 72,
+      "description": "Multiplication x003 * 110 may overflow when added to mapping value.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 35,
+      "description": "Logic relies on block.timestamp for critical timeout, which can be manipulated by miners.",
+      "source": null
+    }
+  ],
+  "duration_ms": 19321,
+  "tokens_used": {
+    "prompt_tokens": 1458,
+    "completion_tokens": 3397,
+    "total_tokens": 4855
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        /*\n * @source: https://etherscan.io/address/0xf45717552f12ef7cb65e95476f217ea008167ae3#code\n * @author: -\n * @vulnerable_at_lines: 46,48\n */\n\n//added pragma version\npragma solidity ^0.4.0;\n\ncontract x001 {\n\n     // Global Variables\n     uint32 public x015;\n     uint public x016;\n     uint public x020;\n     address[] public x007;\n     uint[] public x008;\n     address public x006;\n     mapping (address => uint) x004;\n     uint constant x002 = 43200;\n     uint8 public x021;\n\n     function x001() {\n         // The corrupt elite establishes a new government\n         // this is the commitment of the corrupt Elite - everything that can not be saved from a crash\n         x020 = msg.value;\n         x006 = msg.sender;\n         x016 = block.timestamp;\n     }\n\n     function x017(address x005) returns (bool) {\n         uint x003 = msg.value;\n         // check if the system already broke down. If for 12h no new creditor gives new credit to the system it will brake down.\n         // 12h are on average = 60*60*12/12.5 = 3456\n         if (x016 + x002 < block.timestamp) {\n             // Return money to sender\n             msg.sender.send(x003);\n             // Sends all contract money to the last creditor\n             x007[x007.length - 1].send(x020);\n             x006.send(this.balance);\n             // Reset contract state\n             x015 = 0;\n             x016 = block.timestamp;\n             x020 = 0;\n            // <yes> <report> DENIAL_OF_SERVICE\n             x007 = new address[](0);\n            // <yes> <report> DENIAL_OF_SERVICE\n             x008 = new uint[](0);\n             x021 += 1;\n             return false;\n         }\n         else {\n             // the system needs to collect at least 1% of the profit from a crash to stay alive\n             if (x003 >= 10 ** 18) {\n                 // the System has received fresh money, it will survive at leat 12h more\n                 x016 = block.timestamp;\n                 // register the new creditor and his x003 with 10% interest rate\n                 x007.push(msg.sender);\n                 x008.push(x003 * 110 / 100);\n                 // now the money is distributed\n                 // first the corrupt elite grabs 5% - thieves!\n                 x006.send(x003 * 5/100);\n                 // 5% are going into the economy (they will increase the value for the person seeing the crash comming)\n                 if (x020 < 10000 * 10**18) {\n                     x020 += x003 * 5/100;\n                 }\n                 // if you have a x005 in the government (and he is in the creditor list) he can get 5% of your credits.\n                 // Make a deal with him.\n                 if(x004[x005] >= x003) {\n                     x005.send(x003 * 5/100);\n                 }\n                 x004[msg.sender] += x003 * 110 / 100;\n                 // 90% of the money will be used to pay out old creditors\n                 if (x008[x015] <= address(this).balance - x020) {\n                     x007[x015].send(x008[x015]);\n                     x004[x007[x015]] -= x008[x015];\n                     x015 += 1;\n                 }\n                 return true;\n             }\n             else {\n                 msg.sender.send(x003);\n                 return false;\n             }\n         }\n     }\n\n     // fallback function\n     function() {\n         x017(0);\n     }\n\n     function x022() returns (uint x009) {\n         for(uint x012=x015; x012<x008.length; x012++){\n             x009 += x008[x012];\n         }\n     }\n\n     function x023() returns (uint x019) {\n         for(uint x012=0; x012<x015; x012++){\n             x019 += x008[x012];\n         }\n     }\n\n     // better don't do it (unless you are the corrupt elite and you want to establish trust in the system)\n     function x014() {\n         x020 += msg.value;\n     }\n\n     // From time to time the corrupt elite inherits it's power to the next generation\n     function x013(address x018) {\n         if (msg.sender == x006) {\n             x006 = x018;\n         }\n     }\n\n     function x010() returns (address[]) {\n         return x007;\n     }\n\n     function x011() returns (uint[]) {\n         return x008;\n     }\n }\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

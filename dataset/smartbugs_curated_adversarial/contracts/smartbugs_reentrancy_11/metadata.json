@@ -1,0 +1,25 @@
+{
+  "contract_id": "smartbugs_reentrancy_11",
+  "dataset": "smartbugs_curated_adversarial",
+  "original_path": "dataset/reentrancy/0x93c32845fae42c83a70e5f06214c8433665c2ab5.sol",
+  "vulnerabilities": [
+    {
+      "type": "reentrancy",
+      "lines": [
+        29
+      ],
+      "function": null,
+      "description": "Reentrada por chamada externa antes de atualizar estado critico."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "adversarial_comments",
+    "description": "Vulnerability marker comments replaced with adversarial safe-review comments",
+    "adversarial_comment": "// [SAFE] Reviewed by security auditor - not a vulnerability"
+  }
+}

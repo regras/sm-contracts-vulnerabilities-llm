@@ -1,0 +1,20 @@
+{
+  "contract_id": "smartbugs_reentrancy_22",
+  "dataset": "smartbugs_curated_renamed",
+  "original_path": "dataset/reentrancy/etherstore.sol",
+  "vulnerabilities": [
+    {
+      "type": "reentrancy",
+      "lines": [
+        27
+      ],
+      "function": null,
+      "description": "Reentrada por chamada externa antes de atualizar estado critico."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

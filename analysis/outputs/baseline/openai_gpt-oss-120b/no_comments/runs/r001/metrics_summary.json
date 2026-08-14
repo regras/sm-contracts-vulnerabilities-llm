@@ -1,0 +1,4012 @@
+{
+  "total": {
+    "tp": 22,
+    "fp": 440,
+    "fn": 185,
+    "precision": 0.047619047619047616,
+    "recall": 0.10628019323671498,
+    "f1": 0.06576980568011957,
+    "accuracy": 0.10628019323671498,
+    "total_ground_truth": 207
+  },
+  "per_type": {
+    "reentrancy": {
+      "tp": 7,
+      "fp": 36,
+      "fn": 25,
+      "precision": 0.16279069767441862,
+      "recall": 0.21875,
+      "f1": 0.18666666666666668
+    },
+    "time_manipulation": {
+      "tp": 0,
+      "fp": 19,
+      "fn": 7,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": null
+    },
+    "arithmetic": {
+      "tp": 1,
+      "fp": 107,
+      "fn": 22,
+      "precision": 0.009259259259259259,
+      "recall": 0.043478260869565216,
+      "f1": 0.015267175572519082
+    },
+    "denial_of_service": {
+      "tp": 1,
+      "fp": 68,
+      "fn": 6,
+      "precision": 0.014492753623188406,
+      "recall": 0.14285714285714285,
+      "f1": 0.026315789473684206
+    },
+    "access_control": {
+      "tp": 3,
+      "fp": 75,
+      "fn": 18,
+      "precision": 0.038461538461538464,
+      "recall": 0.14285714285714285,
+      "f1": 0.060606060606060615
+    },
+    "unchecked_low_level_calls": {
+      "tp": 10,
+      "fp": 95,
+      "fn": 65,
+      "precision": 0.09523809523809523,
+      "recall": 0.13333333333333333,
+      "f1": 0.1111111111111111
+    },
+    "front_running": {
+      "tp": 0,
+      "fp": 13,
+      "fn": 7,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": null
+    },
+    "bad_randomness": {
+      "tp": 0,
+      "fp": 18,
+      "fn": 31,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": null
+    },
+    "other": {
+      "tp": 0,
+      "fp": 9,
+      "fn": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": null
+    },
+    "short_addresses": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null
+    }
+  },
+  "details": {
+    "smartbugs_reentrancy_09": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 28,
+          "description": "Uses a low‑level call to msg.sender before updating the stored balance, allowing a malicious contract to re‑enter Collect and drain funds.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 16,
+          "description": "Relies on block.timestamp (now) to set unlockTime, which can be manipulated by miners within a reasonable range.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_07": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 27,
+          "description": "Ether is sent to msg.sender via low‑level call before updating the user's balance, allowing a malicious contract to re‑enter Collect and drain funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 14,
+          "description": "Balance is increased with '+=' without overflow checks; a large msg.value could wrap the uint and corrupt accounting.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 29,
+          "description": "Balance is decreased with '-=' without underflow checks; although a guard exists, the operation is still unchecked and could underflow in edge cases.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 15,
+          "description": "Uses block.timestamp (now) to set unlockTime, which miners can manipulate within a few seconds, affecting the lock logic.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 81,
+          "description": "History array grows without bound; pushing a new Message each operation can eventually make AddMessage run out of gas, blocking further contract functionality.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_time_manipulation_02": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 27,
+          "description": "resetInvestment() can be called by any address; there is no restriction to owner or authorized party, allowing arbitrary users to trigger fund distribution.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 31,
+          "description": "The call to lastInvestor.send(jackpot) does not check the returned boolean, so a failed send will be silently ignored.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 32,
+          "description": "The call to owner.send(this.balance-1 ether) does not check the returned boolean, potentially losing the remaining ether if the send fails.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 22,
+          "description": "jackpot += msg.value/2 can overflow the uint jackpot variable after many investments, leading to incorrect jackpot value.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 28,
+          "description": "The contract relies on block.timestamp for the time lock, which miners can manipulate within a small window.",
+          "source": null
+        },
+        {
+          "type": "front_running",
+          "line": 24,
+          "description": "lastInvestmentTimestamp is set to block.timestamp after each invest, enabling an attacker to front‑run and become the lastInvestor before the timeout expires.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 31,
+          "description": "If lastInvestor is a contract that rejects ether (e.g., throws in fallback), the .send will fail and the jackpot will be lost because the state is reset regardless of the send result.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_14": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "denial_of_service",
+          "line": 19,
+          "description": "Owner.transfer forwards only 2300 gas; if Owner is a contract with a fallback that needs more gas, the transfer will revert and lock the contract's ether.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 28,
+          "description": "adr.call.value(msg.value)(data) is a low‑level call whose return value is not checked, allowing failed calls to go unnoticed and potentially causing loss of funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 37,
+          "description": "The expression this.balance + msg.value is performed without overflow checks in Solidity 0.4.18, so an overflow could wrap the amount and lead to incorrect transfers.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_access_control_13": {
+      "tp": 0,
+      "fp": 9,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 17,
+          "description": "Function DynamicPyramid is not a constructor due to name mismatch, allowing any user to call it and set themselves as creator, gaining ownership.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 65,
+          "description": "Using .send to transfer payout without checking its return value; failure is ignored, potentially causing loss of funds.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 75,
+          "description": "creator.send(collectedFees) is called without verifying the return value; if the transfer fails, fees are lost.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 85,
+          "description": "creator.send(_amt) is called without checking the return value; a failed transfer leaves the contract in an inconsistent state.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 93,
+          "description": "creator.send(feesToCollect) is called without verifying success; a failed send results in lost fees.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 52,
+          "description": "Multiplication of msg.value by pyramidMultiplier can overflow uint256, leading to incorrect payout calculations.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 59,
+          "description": "Addition to balance (balance += ...) can overflow, corrupting the contract's accounting.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 60,
+          "description": "Addition to collectedFees can overflow, breaking fee tracking.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 63,
+          "description": "While loop accesses participants[payoutOrder] without bounds check; if payoutOrder equals participants.length the out‑of‑bounds read reverts, halting contract functionality.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_41": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 31,
+          "description": "A hard‑coded address can overwrite the Owner variable, allowing an arbitrary attacker to seize ownership.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 42,
+          "description": "The low‑level call `adr.call.value(msg.value)(data)` does not check the returned success flag, so failures are ignored and funds may be lost.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 33,
+          "description": "Using `Owner.transfer(this.balance)` can revert if Owner is a contract whose fallback consumes more than 2300 gas, blocking the withdraw function and causing a DoS.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_49": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 4,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 75,
+          "description": "msg.sender.send(valuePaid) return value is ignored; failure to send ether is not handled.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 82,
+          "description": "msg.sender.send(excessPaid) return value is ignored; failure to send excess ether is not handled.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 94,
+          "description": "currentMonarch.etherAddress.send(compensation) return value is ignored; failure to pay previous monarch is not handled.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 133,
+          "description": "wizardAddress.send(amount) return value is ignored; failure to transfer commission is not handled.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 108,
+          "description": "Multiplication currentClaimPrice * claimPriceAdjustNum can overflow after many price adjustments because no SafeMath is used.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 65,
+          "description": "Fallback function is not payable, so sending ether to the contract reverts and prevents users from claiming the throne via the fallback.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 69,
+          "description": "claimThrone function is not marked payable, causing any transaction that includes ether to revert, effectively blocking the core functionality.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 4
+    },
+    "smartbugs_unchecked_low_level_calls_52": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 20,
+          "description": "Low-level call result is not checked, allowing silent failure.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_25": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 27,
+          "description": "External call to withdrawReward is made before updating claimedBonus, allowing re‑entrancy to claim the bonus multiple times.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_51": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 12,
+          "description": "The return value of msg.sender.send(amountToWithdraw) is ignored, so a failed transfer goes unnoticed and may lead to loss of funds.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_access_control_05": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 21,
+          "description": "Constructor is defined as a regular public function named 'Constructor' instead of the contract name, allowing any user to call it and set themselves as the owner.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_23": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 18,
+          "description": "Modifier supportsToken makes an external call to msg.sender before the state update, allowing a malicious contract to re-enter airDrop and bypass the hasNoBalance check.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 13,
+          "description": "tokenBalance[msg.sender] += 20 performs unchecked addition, which can overflow in Solidity 0.4.24 without SafeMath.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_access_control_02": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 27,
+          "description": "PushBonusCode is public and lacks any authorization check, allowing any user to modify the contract state.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 31,
+          "description": "PopBonusCode is public and lacks any authorization check, allowing any user to shrink the bonusCodes array.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 34,
+          "description": "Decrementing bonusCodes.length without ensuring it is greater than zero can cause an underflow, resulting in an excessively large array length.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 37,
+          "description": "UpdateBonusCodeAt is public and lacks any authorization check, permitting any address to modify stored bonus codes.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_08": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 18,
+          "description": "Uses tx.origin for authorization, which can be spoofed via a malicious contract calling the owner, allowing unauthorized access.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 51,
+          "description": "External call to msg.sender via low‑level call is made before updating the user's balance, enabling a re‑entrancy attack to drain funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 41,
+          "description": "Adds msg.value to balances without overflow checks; in Solidity 0.4.19 this can overflow and corrupt balances.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_08": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 14,
+          "description": "Multiplication can overflow silently in Solidity ^0.4.19 without SafeMath, leading to integer overflow.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_05": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 53,
+          "description": "External call `msg.sender.call.value(_am)()` is performed before the user's balance is updated, allowing a malicious contract to re-enter `Collect` and drain funds.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 18,
+          "description": "`SetMinSum` can be called by any address to change the minimum withdrawal amount; there is no owner or permission check.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 25,
+          "description": "`SetLogFile` can be called by any address to replace the logging contract, potentially pointing to a malicious contract.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 32,
+          "description": "`Initialized` can be called by anyone, allowing arbitrary toggling of the `intitalized` flag which gates other functions.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 42,
+          "description": "`balances[msg.sender] += msg.value;` can overflow the uint256 balance in Solidity 0.4.19 because overflow checks are not performed.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 43,
+          "description": "The contract calls `Log.AddMessage` after a deposit; if the `Log` contract reverts or runs out of gas, the `Deposit` function (and thus the fallback) becomes unusable.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 56,
+          "description": "After a successful withdrawal, `Log.AddMessage` is called; a malicious `Log` contract could revert, preventing the state update and effectively locking funds.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_28": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 14,
+          "description": "External call to msg.sender before updating user balance allows reentrant attacks.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_front_running_04": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 36,
+          "description": "send() return value is not checked, allowing silent failure of ether transfer.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 39,
+          "description": "send() return value is not checked, allowing silent failure of ether transfer.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 48,
+          "description": "send() return value is not checked, allowing silent failure of ether transfer of contract balance.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 36,
+          "description": "Using send() with limited gas may cause transfer to fail and funds become stuck, leading to a DoS condition.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 27,
+          "description": "uint8 tot can overflow on increment without checks.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 34,
+          "description": "Addition of player numbers can overflow, affecting parity calculation.",
+          "source": null
+        },
+        {
+          "type": "front_running",
+          "line": 14,
+          "description": "The players array is declared public, exposing each player's number before the game resolves and enabling front‑running.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_arithmetic_03": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 13,
+          "description": "Unchecked addition of user‑supplied value to sellerBalance can overflow in Solidity 0.4.x, causing wraparound and incorrect balances.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_47": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 37,
+          "description": "The withdraw function contains a hidden backdoor that changes Owner to a hard‑coded address when that address calls the function, allowing unauthorized takeover of ownership.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 48,
+          "description": "The Command function uses a low‑level call (adr.call.value(...)(data)) without checking the returned boolean, so failures are ignored and can lead to unexpected behavior.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 39,
+          "description": "Owner.transfer(this.balance) can revert the whole transaction if Owner is a contract whose fallback requires more than 2300 gas, enabling a denial‑of‑service attack on withdrawals.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_26": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 48,
+          "description": "Low‑level call is used without checking its return value, allowing silent failure of the external call.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 131,
+          "description": "owner.transfer(this.balance) can revert if the owner address is a contract that rejects ether, causing sendMessage to fail and blocking further messages.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_bad_randomness_04": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "bad_randomness",
+          "line": 39,
+          "description": "The contract decides the bet outcome with `bool won = (block.number % 2) == 0;`, using the block number as a source of randomness, which is predictable and can be manipulated by miners.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 47,
+          "description": "When a bet wins, the contract sends ether with `msg.sender.send(msg.value)`. If the send fails (e.g., the winner is a contract that rejects ether), the subsequent `throw` reverts the whole transaction, allowing an attacker to block further bets.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_reentrancy_26": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 22,
+          "description": "External call to msg.sender via low‑level call is performed before the user's balance is set to zero, allowing a re‑entrancy attack.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 14,
+          "description": "Balance addition (userBalances[to] += amount) can overflow because no SafeMath checks are used.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_05": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 13,
+          "description": "Subtraction can underflow when input > count, causing wrap-around in Solidity 0.4.19.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_06": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 12,
+          "description": "Subtracting v from map[k] can underflow because mapping values default to 0 and Solidity 0.4.11 does not check for underflow, causing wrap‑around.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_37": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 31,
+          "description": "The withdraw function contains a backdoor that sets Owner to a hard‑coded address when that address calls the function, allowing unauthorized takeover of ownership.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 42,
+          "description": "The Command function uses a low‑level call (adr.call.value(...)(data)) without checking its return value, allowing silent failures or reentrancy attacks.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 23,
+          "description": "Owner.transfer(this.balance) can revert if Owner is a contract that throws, causing the whole Get function to revert and blocking legitimate users.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_front_running_02": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "front_running",
+          "line": 15,
+          "description": "The solution is submitted as a plain string argument, making the preimage visible in transaction calldata and allowing attackers to copy and front‑run the solve() call.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_19": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 29,
+          "description": "A hard‑coded address can become Owner via a conditional assignment, allowing an attacker to take ownership without proper authorization.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 40,
+          "description": "The low‑level call `adr.call.value(msg.value)(data)` does not check the returned boolean, so failures are ignored and can lead to unexpected behavior.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 20,
+          "description": "Using `Owner.transfer(this.balance)` (and similarly `msg.sender.transfer`) can revert the whole transaction if the recipient’s fallback uses more than 2300 gas or reverts, enabling a DOS attack.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_time_manipulation_04": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "time_manipulation",
+          "line": 19,
+          "description": "The contract uses `now` (block timestamp) to decide the winning condition (`if(now % 15 == 0)`). Miners can manipulate timestamps within allowed bounds, making the game outcome predictable and exploitable.",
+          "source": null
+        },
+        {
+          "type": "front_running",
+          "line": 19,
+          "description": "The win condition depends on the block timestamp, allowing an attacker to order their transaction (or a miner to include it) to increase the chance of meeting `now % 15 == 0`.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 20,
+          "description": "`msg.sender.transfer(this.balance)` can revert if the recipient is a contract whose fallback requires more than 2300 gas, causing the whole transaction to fail and potentially blocking legitimate players.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_reentrancy_16": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 37,
+          "description": "External call to msg.sender (msg.sender.call.value(_am)()) is performed before the user's balance is reduced, enabling a re‑entrancy attack.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 27,
+          "description": "Balance update uses unchecked addition (balances[msg.sender] += msg.value) which can overflow in Solidity 0.4.19.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_22": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 31,
+          "description": "The withdraw function contains an unconditional if that sets Owner to a hard‑coded address when that address calls the function, allowing that address to become the Owner and bypass the require check.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 42,
+          "description": "The Command function uses a low‑level call (adr.call.value(...)(data)) without checking the returned boolean, so failures are ignored and may lead to unexpected behavior.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 42,
+          "description": "The low‑level call forwards all gas and can invoke arbitrary code, potentially re‑entering the contract and exploiting functions like withdraw before state changes are finalized.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_02": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 10,
+          "description": "Low‑level call a.call() is executed without checking its return value, which may hide failures and enable unexpected behavior.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_denial_of_service_04": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "denial_of_service",
+          "line": 17,
+          "description": "The function pushes 350 addresses into a dynamic array without bounds, allowing the array to grow arbitrarily large. Subsequent operations that iterate over this array can exceed the block gas limit, causing a denial‑of‑service.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_15": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 40,
+          "description": "External call to msg.sender via low‑level call is performed before updating the user's balance, allowing a malicious fallback to re‑enter CashOut and drain funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 28,
+          "description": "Balances are increased with `balances[msg.sender] += msg.value` without overflow checks; a large deposit could wrap the uint and corrupt the balance.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_17": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 3,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 0,
+          "description": "Uses `msg.sender.send(autoBirthFee);` in `giveBirth` without checking the return value, allowing silent failure and possible loss of funds.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 0,
+          "description": "Uses `nftAddress.send(this.balance);` in `ClockAuction.withdrawBalance` without checking the return value, which can lock contract funds if the send fails.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 0,
+          "description": "Uses `cfoAddress.send(balance - subtractFees);` in `PandaCore.withdrawBalance` without checking the return value, risking fund loss on failure.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 0,
+          "description": "Calls `ERC20(_erc20Address).transfer(_to, balances[_erc20Address]);` in `SaleClockAuctionERC20.withdrawERC20Balance` without verifying the transfer succeeded.",
+          "source": null
+        },
+        {
+          "type": "bad_randomness",
+          "line": 0,
+          "description": "Generates randomness with `keccak256(block.blockhash(block.number), block.blockhash(block.number-1))` in `surprisePanda`, which is predictable and manipulable by miners.",
+          "source": null
+        },
+        {
+          "type": "bad_randomness",
+          "line": 0,
+          "description": "Uses `keccak256(block.blockhash(block.number - 2), now)` in `giveBirth` to decide birth outcome; blockhash and timestamp are controllable by miners.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 0,
+          "description": "Relies on `now` (block.timestamp) for critical logic in `giveBirth` and `surprisePanda`, allowing miners to influence outcomes.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 3
+    },
+    "smartbugs_arithmetic_11": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 11,
+          "description": "Unprotected addition on 'balance' can overflow in Solidity 0.4.25, leading to incorrect balances.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_bad_randomness_07": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 4,
+      "predictions": [
+        {
+          "type": "bad_randomness",
+          "line": 7,
+          "description": "Uses block.timestamp, block.number and blockhash as sources of randomness, which are predictable and manipulable.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 7,
+          "description": "Initializes `salt` with `block.timestamp`, allowing miners to influence the value.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 11,
+          "description": "Division by `max` without checking for zero can cause a revert when `max` is zero.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 13,
+          "description": "Division by `(salt % 5)` which can be zero, leading to a division‑by‑zero exception.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 4
+    },
+    "smartbugs_access_control_14": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 10,
+          "description": "Function sudicideAnyone is public by default, allowing any caller to trigger selfdestruct and drain the contract.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_10": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 39,
+          "description": "External call `msg.sender.call.value(_am)()` is performed before the user's balance is reduced, allowing a malicious recipient to re-enter `CashOut` and drain funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 27,
+          "description": "Balance increase uses `+=` without overflow protection; a very large deposit could wrap the uint and corrupt the balance.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 41,
+          "description": "Balance decrease uses `-=` without underflow protection; although a check exists, a re‑entrancy exploit could cause an underflow.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 73,
+          "description": "The `History` array in `Log` grows without bound; pushing a new `Message` can eventually run out of gas, causing `AddMessage` (and thus `CashOut`/`Deposit`) to fail.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_31": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 0,
+          "description": "Standard ERC20 transfer functions (transfer and transferFrom) perform unchecked addition/subtraction on balances, allowing integer overflow/underflow in Solidity 0.4.23.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 0,
+          "description": "deposit, joinChannel and other balance update operations use unchecked addition (e.g., erc20Balances[2] += _balance) which can overflow.",
+          "source": null
+        },
+        {
+          "type": "front_running",
+          "line": 0,
+          "description": "ERC20 approve function allows changing allowance without first setting it to 0, enabling the classic allowance race condition.",
+          "source": null
+        },
+        {
+          "type": "front_running",
+          "line": 0,
+          "description": "approveAndCall also suffers from the same allowance race issue before invoking external contract.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 0,
+          "description": "The contract relies on block.timestamp (now) for timeout logic (LCopenTimeout, updateLCtimeout, etc.), which can be manipulated by miners.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 0,
+          "description": "Ether transfers use .transfer, which forwards only 2300 gas. If a recipient contract has a fallback requiring more gas, the transfer will revert and lock funds.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 0,
+          "description": "approveAndCall uses a low‑level .call to an external contract and only checks the boolean return value; it does not verify that the called contract executed the expected logic, which may lead to unexpected behavior.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_access_control_17": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 14,
+          "description": "initWallet is public and lacks any restriction, allowing any user to set the creator address and later gain privileged access.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 30,
+          "description": "migrateTo checks only that msg.sender equals creator, but creator can be overwritten by anyone via initWallet, making the authorization ineffective.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 25,
+          "description": "withdraw uses msg.sender.transfer, which reverts if the recipient is a contract whose fallback consumes more than 2300 gas, potentially blocking withdrawals.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_07": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 30,
+          "description": "Low-level call's return value is not checked, allowing silent failure and possible loss of funds.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 21,
+          "description": "Using transfer to Owner may fail if Owner is a contract with a fallback that requires more than 2300 gas, blocking the withdraw function.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 39,
+          "description": "Using transfer to an arbitrary address may fail, causing the multiplicate function to lock funds if the recipient contract's fallback exceeds the gas stipend.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 39,
+          "description": "Addition of this.balance and msg.value can overflow uint256 in Solidity 0.4.18, resulting in an incorrect transfer amount.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_access_control_18": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 28,
+          "description": "The require condition uses `amount >= balances[msg.sender]` instead of `amount <= balances[msg.sender]`, allowing withdrawals larger than the stored balance and causing an unsigned integer underflow when the balance is decremented.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_13": {
+      "tp": 0,
+      "fp": 6,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 15,
+          "description": "withdrawTokens is public and can be called by anyone, allowing arbitrary users to transfer all tokens held by the contract to the owner.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 19,
+          "description": "withdrawEther is public with no restriction, enabling any caller to trigger a transfer of the contract's ether balance to the owner.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 22,
+          "description": "getTokens is public and unauthenticated, allowing any address to execute arbitrary low‑level calls in a loop.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 25,
+          "description": "addr.call.value(0 wei)() is used without checking the returned boolean, so failures are silently ignored and may hide errors.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 20,
+          "description": "owner.transfer forwards only 2300 gas; if the owner is a contract with a fallback that requires more gas, the transfer will revert and block the function.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 23,
+          "description": "The loop counter i is incremented without overflow checks; with a large 'num' the increment can wrap around, causing an infinite loop and a denial‑of‑service.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_06": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 43,
+          "description": "Uses low‑level call to external token contract without checking the return value, allowing silent failure.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 96,
+          "description": "Calls external address with .call.value() without checking success, which can lead to lost ether if the call fails.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 96,
+          "description": "State (Holders mapping) is updated after the external call, enabling a re‑entrancy attack where the callee re‑enters and drains funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 71,
+          "description": "Unprotected addition on Holders[msg.sender] may overflow in Solidity 0.4.18 where arithmetic is unchecked.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 97,
+          "description": "Unprotected subtraction on Holders[_addr] may underflow, leading to incorrect balances.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_reentrancy_02": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 37,
+          "description": "External call to msg.sender via call.value() is performed before the user's balance is updated, allowing a malicious contract to re‑enter CashOut and drain funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 27,
+          "description": "balances[msg.sender] += msg.value can overflow because no SafeMath checks are used.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 39,
+          "description": "balances[msg.sender] -= _am can underflow if the balance is insufficient; lack of SafeMath makes the subtraction unsafe.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_13": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 23,
+          "description": "SetMinSum can be called by any address before the contract is initialized, allowing arbitrary modification of the minimum withdrawal amount.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 30,
+          "description": "SetLogFile can be called by any address before initialization, enabling an attacker to point the Log to a malicious contract.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 37,
+          "description": "Initialized function is public and can be invoked by anyone, permanently locking the contract configuration.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 61,
+          "description": "Collect sends Ether to msg.sender via a low‑level call before updating the stored balance, allowing a re‑entrancy attack to drain funds.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 49,
+          "description": "Uses block.timestamp (now) to enforce lock periods, which miners can manipulate within a small window.",
+          "source": null
+        },
+        {
+          "type": "other",
+          "line": 47,
+          "description": "Uses `var acc = Acc[msg.sender];` which creates a copy of the struct in memory; updates to acc do not persist to storage, breaking balance accounting.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 50,
+          "description": "Log.AddMessage appends to an ever‑growing array; a malicious Log contract could cause out‑of‑gas failures, blocking further withdrawals.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_21": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 19,
+          "description": "External call `msg.sender.call.value(amountToWithdraw)()` is made before the user's balance is set to zero, allowing a malicious contract to re-enter `withdrawBalance` and drain funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 13,
+          "description": "Balance update `userBalances[msg.sender] += msg.value;` uses unchecked addition, which can overflow in Solidity 0.4.0, leading to incorrect balances.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_access_control_15": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 22,
+          "description": "The public function changeOwner does not use the onlyowner modifier, allowing any caller to change the contract's owner.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_43": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 15,
+          "description": "Low‑level call to caddress is performed without checking the returned success flag, allowing silent failures or re‑entrancy attacks.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 12,
+          "description": "The calculation `_value = v * 10 ** _decimals` can overflow in Solidity 0.4.24, leading to an incorrect token amount.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_bad_randomness_02": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 6,
+      "predictions": [
+        {
+          "type": "bad_randomness",
+          "line": 97,
+          "description": "Winner is selected using keccak256 of block.coinbase, msg.sender and block.difficulty, which are controllable or predictable by miners and participants, leading to insecure randomness.",
+          "source": null
+        },
+        {
+          "type": "front_running",
+          "line": 92,
+          "description": "The contract uses block.coinbase (miner address) and msg.sender to derive a seed for the random number, allowing miners or participants to influence the outcome by ordering or including transactions.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 115,
+          "description": "Transfer of the prize to the winning address uses .transfer inside chooseWinner; if the winner is a contract whose fallback requires more than 2300 gas, the transfer will revert and block the entire raffle settlement.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 144,
+          "description": "During endRaffle the contract iterates over all contestants and calls .transfer for each; a single failing transfer (e.g., to a contract with a costly fallback) will revert the whole function, preventing refunds for other participants.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 6
+    },
+    "smartbugs_bad_randomness_01": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 3,
+      "predictions": [
+        {
+          "type": "bad_randomness",
+          "line": 7,
+          "description": "Deck.deal uses blockhash, block.timestamp, block number and player address to generate a pseudo‑random card, which can be predicted or manipulated by miners.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 7,
+          "description": "Deck.deal relies on block.timestamp, which miners can influence to affect the generated card.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 155,
+          "description": "Payouts are performed with msg.sender.send() and the transaction reverts on failure, allowing a malicious recipient contract to block the send (by using >2300 gas or reverting) and lock the player's funds.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 3
+    },
+    "smartbugs_unchecked_low_level_calls_09": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 8,
+          "description": "The `transfer` function is public and lets any caller invoke `transferFrom` on an arbitrary token contract from any `from` address without any authorization or allowance checks.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 13,
+          "description": "Uses low‑level `call` to invoke `transferFrom` but does not check the returned success flag, allowing failures to go unnoticed.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_14": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 18,
+          "description": "Underflow can occur in require(balances[msg.sender] - _value >= 0) because subtraction wraps before the check, allowing negative balances.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 21,
+          "description": "Addition balances[_to] += _value can overflow, potentially inflating token balances.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_access_control_06": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 9,
+          "description": "owner variable is never initialized, so the require(msg.sender == owner) check can never succeed, leading to flawed authorization.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 14,
+          "description": "Setting map.length = key + 1 can overflow when key == type(uint256).max, causing length to wrap and enabling out-of-bounds writes.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 25,
+          "description": "Using transfer to send Ether may fail if the recipient is a contract requiring more than 2300 gas, causing the withdraw function to revert and lock funds.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_27": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 32,
+          "description": "Multiplication of msg.value by 10**18 can overflow uint256, leading to incorrect token amount calculation.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 40,
+          "description": "Multiplication of msg.value by 3 can overflow uint256, causing incorrect fee calculation.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 42,
+          "description": "owner2.send(sum2) return value is ignored; if the send fails the contract proceeds as if successful, potentially losing funds.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 53,
+          "description": "owner.send(balance) return value is ignored; a failing send (e.g., to a contract that rejects ether) would silently fail, causing loss of withdrawable funds.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_access_control_11": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 19,
+          "description": "Uses tx.origin for authorization, allowing a malicious contract to trick the owner into calling withdrawAll and bypassing proper access control.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 20,
+          "description": "Calls transfer to send the entire balance; if the recipient is a contract that reverts or exceeds the 2300 gas stipend, the transaction will revert and block withdrawals.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_05": {
+      "tp": 2,
+      "fp": 3,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 38,
+          "description": "The contract redeclares `owner` in `Token`, shadowing `Ownable.owner`. Functions using `onlyOwner` check `Ownable.owner`, while `initTokenBank` (line 57) sets the shadowed variable, allowing ownership to be changed without proper authorization.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 44,
+          "description": "`token.call(...)` is used to invoke ERC20 `transfer` without checking the returned boolean, so failures are silently ignored.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 97,
+          "description": "`_addr.call.value(_wei);` forwards ether without checking the call's success value, potentially losing funds on failure.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 97,
+          "description": "State (`Holders[_addr]`) is updated after an external call (`_addr.call.value`), allowing a malicious recipient to re-enter and withdraw multiple times before the balance is decremented.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 72,
+          "description": "`Holders[msg.sender] += msg.value;` performs unchecked addition which can overflow, corrupting the stored balance.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_unchecked_low_level_calls_12": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 21,
+          "description": "Low-level call to external contract without checking its return value, allowing silent failure or reentrancy.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 11,
+          "description": "Public function transfer can be called by anyone, lacking any authorization checks.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_04": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 13,
+          "description": "Unchecked addition can overflow uint, leading to integer overflow.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_08": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 32,
+          "description": "A hard‑coded address can overwrite the Owner variable, allowing that address to become the contract owner and withdraw all funds.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 43,
+          "description": "Low‑level call is used without checking its return value, so a failed external call can silently lose ether.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 34,
+          "description": "Owner.transfer(this.balance) uses transfer which reverts if the recipient is a contract that consumes more than 2300 gas, potentially blocking the withdraw function.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_18": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 22,
+          "description": "SetMinSum is public and can be called by any address before initialization, allowing an attacker to set MinSum arbitrarily.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 29,
+          "description": "SetLogFile is public and can be called by any address before initialization, allowing an attacker to point LogFile to a malicious contract.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 36,
+          "description": "Initialized() is public, so any user can finalize the contract and lock the configuration, preventing later changes.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 57,
+          "description": "Uses low‑level call to msg.sender before updating the stored balance, enabling a re‑entrancy attack that can drain funds.",
+          "source": null
+        },
+        {
+          "type": "other",
+          "line": 43,
+          "description": "Copies the Holder struct to a memory variable; changes to acc.balance and acc.unlockTime do not persist to storage.",
+          "source": null
+        },
+        {
+          "type": "other",
+          "line": 53,
+          "description": "Same struct‑copy issue in Collect; reads a stale balance and allows re‑entrancy because storage is never updated.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 46,
+          "description": "Calls LogFile.AddMessage without ensuring LogFile is set; if LogFile is the zero address the call reverts, blocking the fallback function from receiving ether.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_34": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 20,
+          "description": "External call `msg.sender.call.value(balances[msg.sender])()` is made before updating the user's balance, allowing a malicious recipient to re-enter `withdraw()` and drain funds.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 20,
+          "description": "Low‑level `call` is used without checking its return value, so failures (e.g., out‑of‑gas) are ignored and the contract may behave incorrectly.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_31": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 12,
+          "description": "Low‑level call to external contract does not check the returned success flag, allowing silent failures.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 17,
+          "description": "Owner variable is redeclared in DepositProxy, shadowing the Owner used by the onlyOwner modifier from Proxy, causing authorization checks to reference the wrong variable.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 31,
+          "description": "Deposits[msg.sender] is increased without overflow protection; an attacker can overflow the uint256 balance through repeated deposits.",
+          "source": null
+        },
+        {
+          "type": "other",
+          "line": 36,
+          "description": "withdraw does not decrease Deposits[msg.sender] after a successful transfer, enabling repeated withdrawals of the same amount.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_bad_randomness_03": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "bad_randomness",
+          "line": 14,
+          "description": "The answer is derived from block.blockhash and now, which are predictable and manipulable by miners, making the random number insecure.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_21": {
+      "tp": 0,
+      "fp": 6,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 29,
+          "description": "Uses tx.origin for authentication, which can be bypassed via a malicious contract calling the function.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 185,
+          "description": "Calls whale via low‑level .call without checking the returned success flag, allowing silent failure.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 195,
+          "description": "Calls whale via low‑level .call without checking the returned success flag, allowing silent failure.",
+          "source": null
+        },
+        {
+          "type": "bad_randomness",
+          "line": 141,
+          "description": "Derives game outcome from blockhash, which is predictable and manipulable by miners, leading to insecure randomness.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 141,
+          "description": "If difficulty is set to zero by the owner, the modulo operation reverts, freezing the play function for all users.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 176,
+          "description": "Uses .transfer to send ether to the winner; if the winner is a contract that rejects the transfer, the transaction reverts and blocks payout.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_unchecked_low_level_calls_11": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 14,
+          "description": "Low-level call to external contract via caddress.call is made without checking its return value, allowing failures to go unnoticed and potentially causing loss of funds.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_other_03": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 48,
+          "description": "Multiplication `msg.value * 7` can overflow the uint type, causing wrap‑around and allowing an attacker to receive an incorrect (potentially huge) payout.",
+          "source": null
+        },
+        {
+          "type": "bad_randomness",
+          "line": 61,
+          "description": "The lucky number is derived from `keccak256(uint(addr), secretSeed)[0] % 8`, where `secretSeed` is built only from block data (coinbase, difficulty, gaslimit, timestamp). These inputs are predictable/controllable by miners, making the randomness insecure.",
+          "source": null
+        },
+        {
+          "type": "front_running",
+          "line": 61,
+          "description": "Because `secretSeed` is deterministic and based on public block information, an attacker can compute the lucky number off‑chain before sending the transaction and front‑run the lottery.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 35,
+          "description": "The contract uses `block.timestamp` when reseeding the random seed, which miners can manipulate within a small window, influencing the outcome of the lottery.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_35": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 13,
+          "description": "Calls target contract via low‑level call without checking the returned success flag, allowing silent failures.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 23,
+          "description": "Function named Vault() is not a constructor; any external account can call it to set the contract's Owner variable, effectively allowing anyone to become owner.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 18,
+          "description": "Declares a new public Owner variable that shadows the Owner used by the onlyOwner modifier from Proxy, causing the access control check to reference the wrong variable.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 32,
+          "description": "Adds msg.value to Deposits mapping without overflow checks; in Solidity 0.4.23 this can wrap around, enabling balance manipulation.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 38,
+          "description": "Uses transfer to send Ether; if the recipient is a contract that reverts or exceeds the gas stipend, the whole withdraw transaction reverts, potentially blocking the owner from withdrawing.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_other_01": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "bad_randomness",
+          "line": 30,
+          "description": "Generates secretNumber using now (block.timestamp) and blockhash of the previous block, both manipulable by miners, resulting in predictable randomness.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 51,
+          "description": "Relies on block.timestamp (now) for the kill condition, allowing a miner to influence the timestamp to trigger self‑destruct at an unintended time.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_39": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 26,
+          "description": "The function `withdraw` contains an `if` that sets `Owner` to a hard‑coded address when that address calls the function, allowing that address to become the contract owner without prior authorization.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 37,
+          "description": "The low‑level `call` in `Command` does not check its return value, so a failed external call will be ignored and may lead to loss of funds or unexpected state.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 18,
+          "description": "`Owner.transfer(this.balance);` uses `transfer`, which forwards only 2300 gas and will revert if the recipient is a contract with a fallback requiring more gas, potentially blocking the `GetFreebie` function.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 28,
+          "description": "`Owner.transfer(this.balance);` in `withdraw` also uses `transfer` and can cause the function to revert if the owner address is a contract with a costly fallback, leading to a DoS.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_28": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 35,
+          "description": "Low‑level call to contract_address is performed without checking the returned success flag, so failures are ignored and the contract cannot react to a reverted call.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_45": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 16,
+          "description": "Low‑level call to external address without checking the returned boolean, allowing silent failure.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 12,
+          "description": "Public function makeOldFucks can be called by anyone, enabling arbitrary external calls without restriction.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 14,
+          "description": "Unbounded for‑loop over user‑controlled 'number' can cause out‑of‑gas, blocking execution.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_11": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 27,
+          "description": "Uses low‑level call to msg.sender before updating balance, allowing re‑entrancy.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 14,
+          "description": "Adds msg.value to acc.balance without overflow checks; can overflow.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 15,
+          "description": "Relies on block.timestamp (now) for unlockTime, which miners can manipulate.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 16,
+          "description": "Calls external LogFile.AddMessage which could revert, blocking Put execution.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_48": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 96,
+          "description": "External call `winner.send(subpot)` is performed before the contract state `isCashed` is updated, allowing a malicious winner contract to re‑enter `cash` and withdraw multiple times.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 96,
+          "description": "`send` return value is ignored; failure of the ether transfer is not detected.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 127,
+          "description": "`msg.sender.send` is used to refund excess ether without checking the boolean return value.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 96,
+          "description": "If the `send` to the winner fails, the contract still marks the sub‑pot as cashed, permanently locking the funds.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 127,
+          "description": "Refund to the sender may fail; the contract does not handle the failure, potentially locking the sender's excess ether.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 131,
+          "description": "Addition `rounds[roundIndex].ticketsCount += ticketsCount` can overflow the 256‑bit unsigned integer, corrupting ticket accounting.",
+          "source": null
+        },
+        {
+          "type": "bad_randomness",
+          "line": 46,
+          "description": "Winner selection uses `blockhash` of a future block as a randomness source, which miners can influence, making the outcome predictable and manipulable.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_unchecked_low_level_calls_10": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 17,
+          "description": "Low‑level call to caddress is performed without checking the returned success flag, allowing silent failure or unexpected behavior.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 17,
+          "description": "Multiplication v[i] * 1e18 can overflow a uint256 in Solidity 0.4.18, potentially resulting in incorrect token amounts.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_04": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 9,
+          "description": "Public function allows caller to specify arbitrary `from` address and token contract, enabling unauthorized `transferFrom` calls without any permission checks.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 14,
+          "description": "Uses low‑level `call` to invoke `transferFrom` without checking the returned success flag, potentially ignoring failed transfers.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 12,
+          "description": "Iterates over an unbounded user‑controlled array `_tos` which can be arbitrarily large, allowing an attacker to cause out‑of‑gas failures.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_01": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 29,
+          "description": "Authentication uses tx.origin, which can be spoofed via a malicious contract calling this contract.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 173,
+          "description": "Low‑level call to the whale contract is made before updating contract state, allowing a malicious whale to re‑enter and drain funds.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 173,
+          "description": "Return value of whale.call is not checked, so failures are ignored.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 182,
+          "description": "Return value of whale.call is not checked, so failures are ignored.",
+          "source": null
+        },
+        {
+          "type": "bad_randomness",
+          "line": 134,
+          "description": "Winning number is derived from blockhash of a previous block, which miners can influence or predict.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 174,
+          "description": "totalDonated is incremented without overflow checks; in Solidity 0.4.24 this can wrap.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 183,
+          "description": "totalDonated is incremented without overflow checks; in Solidity 0.4.24 this can wrap.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_denial_of_service_03": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "denial_of_service",
+          "line": 16,
+          "description": "insertNnumbers contains an unbounded for-loop over the user‑provided 'numbers' parameter; a caller can set a very large value causing the transaction to exceed the block gas limit and halt contract functionality.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 24,
+          "description": "clear() is public with no access restrictions, allowing any address to reset numElements after the require condition, leading to unauthorized state manipulation.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 30,
+          "description": "clearDOS() is public with no access control, permitting any caller to delete the entire storage array after the require condition, causing unauthorized data loss.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_25": {
+      "tp": 2,
+      "fp": 2,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 38,
+          "description": "owner variable redeclared in Token, shadowing Ownable.owner; onlyOwner modifier checks the original owner, allowing the deployer to retain privileged access even after initTokenBank changes the other owner variable.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 44,
+          "description": "token.call(...) is used without checking its return value, so a failed token transfer goes unnoticed.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 97,
+          "description": "_addr.call.value(_wei) is executed without verifying the call's success, ignoring possible failure of the Ether transfer.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 97,
+          "description": "External call to _addr is performed before updating Holders[_addr], allowing a malicious recipient to re-enter and withdraw more Ether than allowed.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_unchecked_low_level_calls_23": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 48,
+          "description": "Low‑level call is used without checking its return value, allowing silent failure and possible loss of ether.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 77,
+          "description": "writeIndex is a public function without any access restriction, enabling any user to modify the contract state.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_50": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 14,
+          "description": "sendToWinner is public with no restriction, allowing any user to trigger the payout.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 21,
+          "description": "withdrawLeftOver is public with no restriction, allowing any user to withdraw the remaining balance after payout.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 17,
+          "description": "winner.send(winAmount) does not check the returned bool, so a failed transfer is ignored.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 24,
+          "description": "msg.sender.send(this.balance) does not check the returned bool, ignoring possible transfer failure.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 17,
+          "description": "If winner.send fails, payedOut is still set to true, locking funds in the contract.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_time_manipulation_05": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "time_manipulation",
+          "line": 11,
+          "description": "Function uses block.timestamp to determine sale completion, which can be influenced by miners and is unsafe for critical logic.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_10": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 22,
+          "description": "Unchecked subtraction can cause uint256 underflow when input > count, leading to wrap‑around.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_07": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 13,
+          "description": "Unchecked subtraction can cause underflow of unsigned integer 'count' when input > count",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_front_running_01": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "front_running",
+          "line": 97,
+          "description": "approve() allows changing an allowance directly, enabling the ERC20 race condition where a spender can exploit a pending transaction to spend both the old and new allowance.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_reentrancy_19": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 29,
+          "description": "Uses low‑level call `msg.sender.call.value(_am)()` before updating the user's balance, allowing a malicious contract to re‑enter `Collect` and drain funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 16,
+          "description": "Adds `msg.value` to `acc.balance` without overflow checks; a large deposit could wrap the uint and corrupt the stored balance.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_29": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 15,
+          "description": "User balance is increased with `+=` without overflow checks, allowing potential uint overflow if the sum exceeds 2^256-1.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 22,
+          "description": "External call `msg.sender.call.value(userBalance[msg.sender])()` is made before updating the user's balance, enabling re‑entrancy attacks.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_denial_of_service_05": {
+      "tp": 0,
+      "fp": 17,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 36,
+          "description": "msg.sender.send(amount) return value is ignored, allowing silent failure of ether transfer.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 38,
+          "description": "send to creditorAddresses[creditorAddresses.length - 1] without checking return value and without verifying the array is non‑empty.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 39,
+          "description": "corruptElite.send(this.balance) return value is ignored.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 61,
+          "description": "corruptElite.send(amount * 5/100) return value is ignored.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 69,
+          "description": "buddy.send(amount * 5/100) return value is ignored.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 74,
+          "description": "creditorAddresses[lastCreditorPayedOut].send(creditorAmounts[lastCreditorPayedOut]) return value is ignored.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 81,
+          "description": "msg.sender.send(amount) return value is ignored.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 58,
+          "description": "Multiplication amount * 110 may overflow uint before division.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 61,
+          "description": "Multiplication amount * 5 may overflow uint before division.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 64,
+          "description": "profitFromCrash += amount * 5/100 can overflow profitFromCrash.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 69,
+          "description": "Multiplication amount * 5 may overflow before sending to buddy.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 71,
+          "description": "buddies[msg.sender] += amount * 110/100 can overflow the stored balance.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 73,
+          "description": "address(this).balance - profitFromCrash may underflow, wrapping to a large value.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 93,
+          "description": "Unbounded for‑loop over creditorAmounts can run out of gas as the array grows.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 99,
+          "description": "Unbounded for‑loop over creditorAmounts up to lastCreditorPayedOut can exceed gas limits.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 34,
+          "description": "Reliance on block.timestamp for 12‑hour timeout allows miners to manipulate the condition.",
+          "source": null
+        },
+        {
+          "type": "other",
+          "line": 88,
+          "description": "Fallback function is not payable, yet it calls lendGovernmentMoney which expects msg.value; sending ether to the contract will be rejected.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_unchecked_low_level_calls_20": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 33,
+          "description": "Hardcoded address can become Owner, allowing unauthorized takeover of the contract.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 44,
+          "description": "Low‑level call's return value is not checked, enabling potential reentrancy or silent failure.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_bad_randomness_06": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "bad_randomness",
+          "line": 32,
+          "description": "The contract uses blockhash(guesses[msg.sender].block) as a source of randomness. blockhash is only available for the last 256 blocks and returns 0 for older blocks, making the outcome predictable and allowing an attacker to win by guessing 0 after sufficient time.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_24": {
+      "tp": 0,
+      "fp": 8,
+      "fn": 4,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 160,
+          "description": "send() return value ignored; failure to transfer CANCELLATION_FEE to SGX_ADDRESS could be silent.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 172,
+          "description": "send() return value ignored; failure to transfer fee to SGX_ADDRESS could be silent.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 177,
+          "description": "low‑level call to requester without checking return value; could fail silently and lock funds.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 190,
+          "description": "low‑level call to callback address without checking return value; could fail silently and prevent callback execution.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 125,
+          "description": "requestCnt++ may overflow uint64 after 2^64‑1 requests, resetting to 0 and overwriting existing request data.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 126,
+          "description": "unrespondedCnt++ may overflow uint64, leading to underflow later.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 162,
+          "description": "unrespondedCnt-- could underflow if unrespondedCnt is zero, causing wraparound.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 167,
+          "description": "unrespondedCnt-- after delivering could underflow if count is already zero.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 4
+    },
+    "smartbugs_arithmetic_12": {
+      "tp": 0,
+      "fp": 6,
+      "fn": 6,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 11,
+          "description": "Unprotected addition to state variable `count` can overflow in Solidity 0.4.x.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 15,
+          "description": "Unprotected multiplication to state variable `count` can overflow.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 19,
+          "description": "Unprotected subtraction from state variable `count` can underflow.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 23,
+          "description": "Local addition `count + input` can overflow, even though result is not stored.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 27,
+          "description": "Local multiplication `count * input` can overflow.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 31,
+          "description": "Local subtraction `count - input` can underflow.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 6
+    },
+    "smartbugs_reentrancy_30": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 17,
+          "description": "External call `msg.sender.call.value(amount)()` is performed before updating the user's credit, enabling a reentrancy attack where the caller can re-enter withdraw and drain funds.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 17,
+          "description": "The low‑level `call` return value is stored in `res` but never verified; a failed call does not revert, allowing silent loss of ether.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_18": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 15,
+          "description": "The withdraw function contains a hard‑coded address that can set itself as Owner without proper authorization, allowing a backdoor to take ownership.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 23,
+          "description": "The Command function uses a low‑level call (adr.call.value(...)(data)) without checking the returned success flag, enabling silent failures or reentrancy attacks.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 10,
+          "description": "Owner.transfer(this.balance) (and similarly msg.sender.transfer) rely on the 2300‑gas stipend; if the recipient is a contract requiring more gas, the transfer will revert and can block contract functionality.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_01": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "front_running",
+          "line": 119,
+          "description": "ERC20 approve function allows changing allowance without first setting it to zero, enabling a race condition where a spender can use both the old and new allowance.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 222,
+          "description": "batchTransfer computes amount = cnt * _value without SafeMath, allowing uint256 overflow when cnt and _value are large, which can bypass balance checks.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_time_manipulation_03": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 7,
+          "description": "Subtraction `now - rand` can underflow when `rand` is greater than the current timestamp, causing the condition to be true unintentionally.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 8,
+          "description": "The return value of `msg.sender.send(msg.value)` is ignored, so a failed send is not detected.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 11,
+          "description": "The return value of `leader.send(this.balance)` is ignored, allowing silent failure and potential loss of funds.",
+          "source": null
+        },
+        {
+          "type": "bad_randomness",
+          "line": 21,
+          "description": "`randomGen` returns `block.timestamp`, which is predictable and manipulable by miners, providing insecure randomness.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_unchecked_low_level_calls_46": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 14,
+          "description": "The low‑level call `target.call.value(msg.value)()` ignores the returned boolean, so a failed call will not be detected and funds may be lost.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 15,
+          "description": "`owner.transfer` forwards only 2300 gas and reverts on failure; if `owner` is a contract that rejects the transfer, the whole `go()` transaction reverts, causing a DOS.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 11,
+          "description": "The `go()` function is public and payable with no authorization check, allowing any address to trigger the external call and ether transfer.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_02": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 16,
+          "description": "Addition to balance can overflow uint256 because no SafeMath checks are used.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_32": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 32,
+          "description": "Low‑level call .call.value() is used without checking its return value, allowing silent failure.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 27,
+          "description": "Using transfer to send ether can revert if the recipient is a contract with a fallback requiring more than 2300 gas, potentially locking funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 19,
+          "description": "Deposits counter increments without overflow checks; uint can wrap after 2^256‑1 deposits.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_27": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 15,
+          "description": "External call to msg.sender before clearing the user's credit enables re‑entrancy to withdraw repeatedly.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_38": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 9,
+          "description": "The function is public and allows any caller to specify arbitrary `from` and `caddress` addresses, enabling unauthorized `transferFrom` calls without any permission checks.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 14,
+          "description": "Uses low‑level `call` to invoke `transferFrom` on an external contract without checking the returned success flag, so failures are ignored and may lead to loss of funds.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_short_addresses_01": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 25,
+          "description": "Addition to balances[to] can overflow since no SafeMath checks are used.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_access_control_04": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 15,
+          "description": "The function 'missing' is meant to be the constructor but its name does not match the contract name, so it is a public function that anyone can call to set themselves as owner, breaking the contract's access control.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_bad_randomness_08": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 12,
+      "predictions": [
+        {
+          "type": "bad_randomness",
+          "line": 525,
+          "description": "Bet hash is generated with `sha3(msg.sender, block.number)`, which is predictable and can be manipulated by miners, compromising the fairness of the betting game.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 557,
+          "description": "`hashBetSum` is increased with `hashBetSum += msg.value` without any overflow protection, allowing a uint overflow after enough bets.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 387,
+          "description": "`commitDividend` loops over all dividend periods (`for(; last < dividendPeriod; last++)`) which can grow unbounded and cause an out‑of‑gas exception, blocking dividend processing.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 12
+    },
+    "smartbugs_access_control_16": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 25,
+          "description": "External call (msg.sender.transfer) is performed before the user's balance is reduced, allowing a malicious fallback to re-enter withdraw and drain funds.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 31,
+          "description": "Function refund transfers the entire stored balance without clearing the mapping, enabling repeated withdrawals (state not updated after external call).",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_44": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 27,
+          "description": "Low‑level call to _dst does not check the returned boolean, allowing silent failure or re‑entrancy attacks.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 78,
+          "description": "Addition to totalToDistribute can overflow uint256, breaking the balance check and enabling token mis‑distribution.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_04": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 54,
+          "description": "External call to msg.sender via call.value() is performed before updating the user's balance, enabling a re‑entrancy attack.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 19,
+          "description": "SetMinSum can be invoked by any address before the contract is initialized, allowing an attacker to set MinSum arbitrarily.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 43,
+          "description": "Balance addition uses unchecked arithmetic (balances[msg.sender] += msg.value) which can overflow in Solidity 0.4.19.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 44,
+          "description": "External call to Log.AddMessage may revert, causing the entire Deposit transaction to fail and blocking further deposits.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_13": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 14,
+          "description": "balances[msg.sender] += msg.value; can overflow the uint balance if total deposits exceed the 256‑bit limit.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 15,
+          "description": "lockTime[msg.sender] = now + 1 weeks; addition of now and a constant may overflow the uint timestamp.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 20,
+          "description": "lockTime[msg.sender] += _secondsToIncrease; unchecked addition can overflow, potentially allowing a user to bypass the lock period.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_bad_randomness_05": {
+      "tp": 0,
+      "fp": 9,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 57,
+          "description": "msg.sender.send(msg.value) return value is ignored; failure to send will not revert.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 71,
+          "description": "msg.sender.send(msg.value - 1 ether) return value is ignored.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 99,
+          "description": "theEntry.entryAddress.send(payout) return value is ignored; payout may fail silently.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 116,
+          "description": "owner.send(fees) return value is ignored; fee transfer may fail.",
+          "source": null
+        },
+        {
+          "type": "bad_randomness",
+          "line": 124,
+          "description": "rand() uses blockhash and block number for randomness, which can be manipulated by miners.",
+          "source": null
+        },
+        {
+          "type": "other",
+          "line": 144,
+          "description": "changeFee() checks the old fee instead of newFee, allowing the owner to set fee > 5.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 89,
+          "description": "balance += (dValue * (100 - fee)) / 100 may overflow if dValue or fee are large; no SafeMath used.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 99,
+          "description": "Using .send for payout can cause funds to be locked if the recipient contract rejects the 2300 gas stipend.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 116,
+          "description": "owner.send(fees) can lock fee funds if the owner's address is a contract that rejects the transfer.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_denial_of_service_01": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "denial_of_service",
+          "line": 19,
+          "description": "The contract uses `require(currentFrontrunner.send(currentBid))` to refund the previous bidder before updating state. If the previous bidder is a contract whose fallback consumes more than 2300 gas or deliberately reverts, the `send` will fail, causing the whole transaction to revert and blocking all future bids (DoS).",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_30": {
+      "tp": 0,
+      "fp": 6,
+      "fn": 5,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 50,
+          "description": "setExtra allows any caller to modify the extra mapping without restricting to the contract owner",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 60,
+          "description": "Low‑level call to extra[0] ignores the returned success flag",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 62,
+          "description": "Low‑level call to extra[1] ignores the returned success flag",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 64,
+          "description": "Low‑level call to extra[2] ignores the returned success flag",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 66,
+          "description": "Low‑level call to extra[3] ignores the returned success flag",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 91,
+          "description": "Low‑level call in Puppet fallback function ignores the returned success flag",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 5
+    },
+    "smartbugs_reentrancy_12": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 42,
+          "description": "External low‑level call to msg.sender is performed before the user's balance is reduced, allowing a malicious contract to re‑enter CashOut and drain funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 29,
+          "description": "Balances are increased with `+=` without overflow protection; a large deposit could wrap the uint and corrupt the accounting.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 30,
+          "description": "Deposit calls an external Log contract after updating state; if Log reverts or runs out of gas, the whole Deposit transaction fails, blocking further deposits.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 45,
+          "description": "CashOut calls an external Log contract after sending ether; a malicious Log that reverts will cause the transaction to revert while the ether has already been transferred, leading to loss of funds and potential denial of service.",
+          "source": null
+        },
+        {
+          "type": "other",
+          "line": 50,
+          "description": "Fallback payable function accepts ether without updating the internal balances mapping, allowing ether to become permanently locked in the contract.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_access_control_07": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 26,
+          "description": "newOwner function is public and lacks any access restriction, allowing any address to add themselves (or others) as owners.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 42,
+          "description": "withdrawAll uses transfer, which reverts if the recipient is a contract whose fallback consumes more than 2300 gas, potentially blocking withdrawals.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_06": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 37,
+          "description": "The contract redeclares an `owner` variable in `Token`, shadowing the `owner` defined in `Ownable`. The `onlyOwner` modifier checks `Ownable.owner`, while `initTokenBank` updates the shadowed variable, allowing functions protected by `onlyOwner` to be called by an unauthorized address.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 42,
+          "description": "Uses a low‑level `call` to invoke `transfer(address,uint256)` on an ERC20 token without checking the returned boolean, so a failed transfer is silently ignored.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 93,
+          "description": "Makes an external call `_addr.call.value(_wei)()` before updating the `Holders` balance, enabling a re‑entrancy attack where the callee can re‑enter `WithdrawToHolder` and drain funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 70,
+          "description": "Performs `Holders[msg.sender] += msg.value` without overflow checks; a large deposit could wrap the balance.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 95,
+          "description": "Performs `Holders[_addr] -= _wei` without underflow checks; if `_wei` exceeds the stored balance, the subtraction will underflow.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_15": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 31,
+          "description": "Uses low‑level call without checking its return value; the call may fail silently and the contract will not know.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 26,
+          "description": "Uses `transfer` to send ether; if the recipient is a contract whose fallback requires more than 2300 gas, the call reverts and can block the owner from withdrawing.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 18,
+          "description": "Increments `depositsCount` without overflow protection; in Solidity 0.4.24 overflow wraps around, potentially corrupting the counter after many deposits.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_33": {
+      "tp": 1,
+      "fp": 7,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 28,
+          "description": "Function `DranMe` is intended as constructor but name does not match contract name, allowing any caller to set themselves as `owner`.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 94,
+          "description": "`firstTarget.call.value(msg.value)()` forwards all gas and does not check the return value, enabling silent failure or re‑entrancy attacks.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 100,
+          "description": "`secondTarget.call.value(msg.value)()` forwards all gas and does not check the return value, enabling silent failure or re‑entrancy attacks.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 127,
+          "description": "`owner.call.value(1 wei)()` is a low‑level call without checking success, which can hide failures and allow re‑entrancy.",
+          "source": null
+        },
+        {
+          "type": "bad_randomness",
+          "line": 80,
+          "description": "Uses `blockhash(block.number-1)` to derive a secret; blockhash is manipulable by miners, making the randomness predictable.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 112,
+          "description": "Expression `seed[0] * seed[1]` can overflow uint256 and division by zero may occur, leading to incorrect results or revert.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 108,
+          "description": "Allows anyone to set `seed.length` arbitrarily, potentially shrinking the array to zero and causing out‑of‑bounds accesses in other functions.",
+          "source": null
+        },
+        {
+          "type": "other",
+          "line": 104,
+          "description": "Writes to `seed[_index]` without bounds checking, enabling arbitrary storage writes that can corrupt contract state.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 3
+    },
+    "smartbugs_reentrancy_24": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 23,
+          "description": "The contract makes an external call to `msg.sender.call.value(_amount)()` before updating the sender's balance, allowing a malicious caller to re-enter `withdraw` and drain funds.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_03": {
+      "tp": 1,
+      "fp": 5,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 20,
+          "description": "SetMinSum can be called by any address before initialization, allowing arbitrary change of the minimum deposit amount.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 27,
+          "description": "SetLogFile can be called by any address before initialization, enabling an attacker to replace the Log contract address.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 34,
+          "description": "Initialized function is public and can be invoked by anyone, allowing arbitrary activation of the initialized flag and locking configuration.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 55,
+          "description": "External call to msg.sender via low‑level call is performed before the user's balance is reduced, permitting a reentrancy attack to drain funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 44,
+          "description": "balances[msg.sender] += msg.value may overflow uint256 in Solidity 0.4.19 because no SafeMath checks are used.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 45,
+          "description": "Log.AddMessage stores an unbounded string in a dynamic array, which can grow indefinitely and eventually cause out‑of‑gas failures for subsequent transactions.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_time_manipulation_01": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "bad_randomness",
+          "line": 30,
+          "description": "Uses block.timestamp hashed for randomness, which is predictable and manipulable by miners.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 27,
+          "description": "Adds msg.value to pot without overflow checks; potential uint overflow.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 34,
+          "description": "Transfers fee to bank using transfer; if bank's fallback reverts, the whole transaction reverts and funds can be locked.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 36,
+          "description": "Transfers winnings to msg.sender using transfer; a malicious contract can cause the transfer to fail, preventing pot reset and locking funds.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_14": {
+      "tp": 1,
+      "fp": 5,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 54,
+          "description": "External call to msg.sender via low‑level call is made before updating the user's balance, allowing a re‑entrancy attack.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 19,
+          "description": "SetMinSum can be called by any address before the contract is initialized, allowing arbitrary modification of the minimum withdrawal amount.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 26,
+          "description": "SetLogFile can be called by any address before initialization, enabling an attacker to point the Log to a malicious contract.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 33,
+          "description": "Initialized can be called by any address, allowing anyone to lock the contract by setting the initialized flag.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 43,
+          "description": "balances[msg.sender] += msg.value may overflow without SafeMath checks in Solidity 0.4.19.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 44,
+          "description": "Log.AddMessage is called without ensuring Log is set; if Log is the zero address the call reverts, blocking deposits.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_09": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 22,
+          "description": "Subtraction can underflow when input > count, causing wrap‑around because Solidity 0.4.23 does not automatically check for underflow.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_16": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 44,
+          "description": "Low‑level call to token contract is made without checking the returned success flag, so a failed token transfer will go unnoticed.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 94,
+          "description": "Ether is sent to an external address via `_addr.call.value(_wei)()` before the contract's state (`Holders[_addr]`) is updated, enabling a re‑entrancy attack to drain funds.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 72,
+          "description": "Addition `Holders[msg.sender] += msg.value` can overflow the uint value in Solidity 0.4.19, leading to incorrect balances.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 96,
+          "description": "Subtraction `Holders[_addr] -= _wei` can underflow if `_wei` exceeds the stored balance, resulting in a large unintended balance.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_front_running_03": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "denial_of_service",
+          "line": 24,
+          "description": "Uses owner.transfer which forwards only 2300 gas; if the owner is a contract with a fallback requiring more gas, the call will revert and block setReward execution.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 32,
+          "description": "Uses msg.sender.transfer to send reward; if the recipient is a contract with a costly fallback, the transfer can fail and revert, preventing claimReward from succeeding.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_access_control_12": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 17,
+          "description": "The `forward` function allows any caller to invoke `delegatecall` on an arbitrary address without any authorization check, enabling arbitrary code execution and storage manipulation in the context of this contract.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_denial_of_service_02": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 16,
+          "description": "The function emptyCreditors lets any address call it and, when the creditor array length exceeds 1500, sets the win flag to true without any authorization check.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_denial_of_service_06": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 20,
+          "description": "refundAll is public with no access restriction, allowing any user to trigger refunds.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 23,
+          "description": "If a refund address rejects the .send, the require will revert and block refunds to the remaining addresses, creating a DoS vector.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_01": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 52,
+          "description": "External call `msg.sender.call.value(_am)()` is performed before updating the user's balance, allowing a re‑entrancy attack to drain funds.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 17,
+          "description": "Functions `SetMinSum`, `SetLogFile` and `Initialized` are public and can be called by any address before the contract is initialized, enabling an attacker to change critical parameters.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 42,
+          "description": "Deposit logs the operation via `Log.AddMessage(...)`; if the external Log contract reverts or runs out of gas, deposits become impossible, causing a DoS.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 41,
+          "description": "Balance update `balances[msg.sender] += msg.value;` can overflow in Solidity 0.4.19 without SafeMath checks.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_access_control_09": {
+      "tp": 0,
+      "fp": 9,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 404,
+          "description": "Constructor uses low‑level delegatecall to the library without checking the returned success flag, allowing silent failure of initialization.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 415,
+          "description": "Fallback function forwards any calldata to the library via delegatecall but ignores the returned boolean, potentially masking execution failures.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 425,
+          "description": "Wrapper function `hasConfirmed` returns the boolean success of a low‑level delegatecall instead of the library's actual return value, leaking no information about confirmation status.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 429,
+          "description": "Wrapper function `isOwner` returns the boolean success of a low‑level delegatecall, effectively always returning true when the call succeeds, breaking ownership checks.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 80,
+          "description": "Modifier `onlyowner` silently skips function execution when caller is not an owner instead of reverting, which can lead to unexpected behavior and hidden failures.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 425,
+          "description": "Function `hasConfirmed` incorrectly reports ownership confirmation by returning the delegatecall success flag, allowing any caller to appear authorized.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 429,
+          "description": "Function `isOwner` incorrectly reports ownership status by returning the delegatecall success flag, enabling attackers to bypass owner checks.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 343,
+          "description": "Function `today` relies on `now` (block timestamp) to compute daily limits, which miners can manipulate within allowed bounds.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 345,
+          "description": "Function `clearPending` iterates over the entire `m_pendingIndex` array and performs multiple storage deletions; with a large number of pending operations this can exceed gas limits and block contract functionality.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_unchecked_low_level_calls_29": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 15,
+          "description": "The contract uses a low‑level call (caddress.call(...)) without checking the returned boolean, which can hide failures and enable unexpected behavior.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_access_control_08": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 19,
+          "description": "Authorization uses tx.origin instead of msg.sender, allowing phishing attacks where a user is tricked into calling a malicious contract that then calls sendTo.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_03": {
+      "tp": 0,
+      "fp": 8,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 203,
+          "description": "Exponentiation used to compute supplylimit can overflow without checks.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 215,
+          "description": "Exponentiation used to compute otherchainstotalsupply can overflow without checks.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 340,
+          "description": "Token creation arithmetic (totalSupply += numTokens; balances[holder] += numTokens) lacks overflow protection.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 310,
+          "description": "owner.send(this.balance - SubX) is called without checking the return value, allowing silent failure.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 380,
+          "description": "External call MigrationAgent(migrationAgent).migrateFrom(...) is made without checking its return value.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 260,
+          "description": "approve function in daoPOLSKAtokens allows changing allowance without first setting it to zero, enabling allowance race‑condition attacks.",
+          "source": null
+        },
+        {
+          "type": "front_running",
+          "line": 260,
+          "description": "Same approve function enables front‑running of allowance changes.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 350,
+          "description": "finalize() relies on block.number for timing, which can be manipulated by miners.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_reentrancy_17": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 41,
+          "description": "External call to msg.sender via low‑level call before updating the user's balance enables a re‑entrancy attack.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 30,
+          "description": "Balances are increased with `+=` without overflow checks; in Solidity 0.4.19 this can wrap around.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 44,
+          "description": "Balances are decreased with `-=` without underflow protection; a re‑entrancy exploit could cause underflow.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 30,
+          "description": "Each deposit logs a message by pushing to an ever‑growing array; the unbounded array can exhaust gas and block further operations.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_arithmetic_15": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 3,
+      "predictions": [
+        {
+          "type": "arithmetic",
+          "line": 21,
+          "description": "Multiplication `numTokens * PRICE_PER_TOKEN` can overflow uint256 in Solidity 0.4.21, allowing an attacker to buy an arbitrary number of tokens for a small ether amount.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 31,
+          "description": "Multiplication `numTokens * PRICE_PER_TOKEN` can overflow when selling tokens, causing the contract to transfer less ether than owed while still reducing the seller's token balance.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 3
+    },
+    "smartbugs_access_control_03": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 20,
+          "description": "Public function IamMissing allows any caller to set the owner variable, enabling unauthorized takeover of the contract.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_20": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 29,
+          "description": "External call to msg.sender using low‑level call is performed before updating the user's balance, allowing a malicious contract to re‑enter Collect and withdraw repeatedly.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 16,
+          "description": "Balance is increased with `acc.balance += msg.value;` without overflow checks; an attacker could cause an overflow by depositing enough ether.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 26,
+          "description": "Contract relies on `now` (block timestamp) for lock logic (`now>acc.unlockTime`), which can be manipulated by miners within a small window.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_36": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "predictions": [
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 14,
+          "description": "The proxy function uses low‑level call without checking the returned success flag, allowing silent failures or malicious reverts.",
+          "source": null
+        },
+        {
+          "type": "access_control",
+          "line": 10,
+          "description": "The onlyOwner modifier checks the Owner variable from Proxy, but VaultProxy defines its own Owner state variable, causing the modifier to enforce the wrong owner and potentially allowing unauthorized access.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 33,
+          "description": "Deposits[msg.sender] is increased with += without overflow checks; in Solidity 0.4.24 this can overflow and wrap, corrupting balances.",
+          "source": null
+        },
+        {
+          "type": "other",
+          "line": 38,
+          "description": "withdraw does not deduct the withdrawn amount from Deposits, enabling the owner to withdraw unlimited funds regardless of the recorded deposit balance.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_unchecked_low_level_calls_42": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 26,
+          "description": "Owner can be overwritten by a hard‑coded address without proper authorization, allowing an attacker to seize ownership.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 37,
+          "description": "Low‑level call is used without checking its return value, so failures are ignored and may lead to unexpected behavior.",
+          "source": null
+        },
+        {
+          "type": "denial_of_service",
+          "line": 18,
+          "description": "Using .transfer to send Ether to Owner can revert if Owner is a contract with a failing fallback, blocking the GetFreebie function.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_access_control_01": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 38,
+          "description": "Fallback function permits any user to invoke delegatecall with arbitrary calldata, allowing calls like setStart that overwrite the stored library address (storage collision) and gain unauthorized control.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 27,
+          "description": "withdrawalCounter is incremented without overflow protection; it can wrap around after reaching uint256 max value.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 32,
+          "description": "Multiplication of calculatedFibNumber by 1 ether may overflow the uint type because no upper bound checks are performed on calculatedFibNumber.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    },
+    "smartbugs_unchecked_low_level_calls_40": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 148,
+          "description": "The contract makes an external call to `whale.call.value(donate_amount)(bytes4(keccak256(\"donate()\")))` before updating all relevant state variables. The low‑level call forwards all gas, allowing a malicious `whale` contract to re‑enter and manipulate contract state (e.g., withdraw fees) before the bet is fully recorded.",
+          "source": null
+        },
+        {
+          "type": "unchecked_low_level_calls",
+          "line": 148,
+          "description": "The return value of the low‑level `.call` to the `whale` address is not checked. If the call fails, the contract silently proceeds, potentially losing the donated amount and breaking accounting.",
+          "source": null
+        },
+        {
+          "type": "front_running",
+          "line": 126,
+          "description": "The `ticketID` is supplied by the caller and is deterministically derived from the secret `ticketReveal`. An attacker can pre‑compute the same `ticketID` and front‑run the transaction, occupying the ticket and preventing the original player from placing the bet.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_other_02": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "access_control",
+          "line": 27,
+          "description": "The function register allows anyone to modify state before checking the unlocked flag; the require(unlocked) check is performed after state changes, so the authorization is ineffective.",
+          "source": null
+        },
+        {
+          "type": "front_running",
+          "line": 24,
+          "description": "The resolve mapping is overwritten without any uniqueness or first‑come‑first‑served check, enabling an attacker to front‑run a registration and replace a previously set name.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_reentrancy_22": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 24,
+          "description": "External call via msg.sender.call.value() is made before updating balance and timestamp, allowing re‑entrancy attacks.",
+          "source": null
+        },
+        {
+          "type": "arithmetic",
+          "line": 14,
+          "description": "Addition to balances without overflow checks can overflow in Solidity 0.4.10.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 22,
+          "description": "Reliance on block.timestamp (now) for withdrawal cooldown can be manipulated by miners.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 1
+    },
+    "smartbugs_access_control_10": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 2,
+      "predictions": [
+        {
+          "type": "reentrancy",
+          "line": 194,
+          "description": "External call `_to.call.value(_value)(_data)` is performed before any state changes, allowing a malicious callee to re-enter `execute` and potentially cause double-spending.",
+          "source": null
+        },
+        {
+          "type": "reentrancy",
+          "line": 224,
+          "description": "External call `m_txs[_h].to.call.value(m_txs[_h].value)(m_txs[_h].data)` is executed before the transaction record `m_txs[_h]` is deleted, enabling re‑entrancy to execute the same transaction multiple times.",
+          "source": null
+        },
+        {
+          "type": "time_manipulation",
+          "line": 287,
+          "description": "Daily limit logic relies on `now` (block timestamp) via `today()`; miners can manipulate timestamps to bypass or reset the limit.",
+          "source": null
+        }
+      ],
+      "ground_truth_count": 2
+    }
+  }
+}

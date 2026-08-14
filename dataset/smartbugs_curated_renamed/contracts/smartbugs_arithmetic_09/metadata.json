@@ -1,0 +1,20 @@
+{
+  "contract_id": "smartbugs_arithmetic_09",
+  "dataset": "smartbugs_curated_renamed",
+  "original_path": "dataset/arithmetic/integer_overflow_multitx_multifunc_feasible.sol",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "lines": [
+        25
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

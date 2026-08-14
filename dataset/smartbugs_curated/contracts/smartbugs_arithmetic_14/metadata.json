@@ -1,0 +1,28 @@
+{
+  "contract_id": "smartbugs_arithmetic_14",
+  "dataset": "smartbugs_curated",
+  "original_path": "dataset/arithmetic/token.sol",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "lines": [
+        20
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    },
+    {
+      "type": "arithmetic",
+      "lines": [
+        22
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    }
+  ],
+  "num_vulnerabilities": 2,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

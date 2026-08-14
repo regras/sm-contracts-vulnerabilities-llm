@@ -1,0 +1,33 @@
+{
+  "contract_id": "smartbugs_reentrancy_23",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "reentrancy",
+      "line": 21,
+      "description": "The `supportsToken` modifier makes an external call to `Bank(msg.sender).supportsToken()`. A malicious caller can implement `supportsToken` to call back into `ModifierEntrancy.airDrop()`, re-entering the function before the state update and allowing multiple token allocations.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 15,
+      "description": "`airDrop` is public and its only protection is the `supportsToken` modifier, which trusts the caller's contract to return a specific hash. An attacker can deploy a contract that returns the expected hash, bypassing proper authorization.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 16,
+      "description": "`tokenBalance[msg.sender] += 20;` performs unchecked addition on a `uint` which can overflow the 256‑bit integer, leading to incorrect balances.",
+      "source": null
+    }
+  ],
+  "duration_ms": 193663,
+  "tokens_used": {
+    "prompt_tokens": 802,
+    "completion_tokens": 1573,
+    "total_tokens": 2375
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: pragma solidity ^0.4.24;\n8: \n9: contract ModifierEntrancy {\n10:   mapping (address => uint) public tokenBalance;\n11:   string constant name = \"Nu Token\";\n12: \n13:   \n14:   \n15:   function airDrop() hasNoBalance supportsToken  public{\n16:     tokenBalance[msg.sender] += 20;\n17:   }\n18: \n19:   \n20:   modifier supportsToken() {\n21:     require(keccak256(abi.encodePacked(\"Nu Token\")) == Bank(msg.sender).supportsToken());\n22:     _;\n23:   }\n24:   \n25:   modifier hasNoBalance {\n26:       require(tokenBalance[msg.sender] == 0);\n27:       _;\n28:   }\n29: }\n30: \n31: contract Bank{\n32:     function supportsToken() external pure returns(bytes32){\n33:         return(keccak256(abi.encodePacked(\"Nu Token\")));\n34:     }\n35: }\n36: \n37: contract attack{ \n38:     bool hasBeenCalled;\n39:     function supportsToken() external returns(bytes32){\n40:         if(!hasBeenCalled){\n41:             hasBeenCalled = true;\n42:             ModifierEntrancy(msg.sender).airDrop();\n43:         }\n44:         return(keccak256(abi.encodePacked(\"Nu Token\")));\n45:     }\n46:     function call(address token) public{\n47:         ModifierEntrancy(token).airDrop();\n48:     }\n49: }\n50: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

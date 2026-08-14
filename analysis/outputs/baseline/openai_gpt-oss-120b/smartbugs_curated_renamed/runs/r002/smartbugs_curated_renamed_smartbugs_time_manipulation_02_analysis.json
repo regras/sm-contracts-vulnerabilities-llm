@@ -1,0 +1,51 @@
+{
+  "contract_id": "smartbugs_time_manipulation_02",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 22,
+      "description": "Function x006 can be called by any address to set the withdrawal address (x009) and increase the contract balance without any authorization check.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 30,
+      "description": "Function x011 allows any caller to trigger withdrawals of the contract's ether to stored addresses, lacking owner‑only restriction.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 31,
+      "description": "Relies on block.timestamp for a time‑lock check, which miners can manipulate within a reasonable range.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 34,
+      "description": "Uses x009.send(x007) without checking the returned boolean, so a failed transfer could silently lose funds.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 35,
+      "description": "Uses x010.send(this.balance-1 ether) without checking the returned boolean, risking loss of ether on failure.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 25,
+      "description": "Adds msg.value/2 to x007 without overflow protection; a large cumulative deposit could overflow the uint.",
+      "source": null
+    }
+  ],
+  "duration_ms": 12750,
+  "tokens_used": {
+    "prompt_tokens": 766,
+    "completion_tokens": 2089,
+    "total_tokens": 2855
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        /*\n * @source: http://blockchain.unica.it/projects/ethereum-survey/attacks.html#governmental\n * @author: -\n * @vulnerable_at_lines: 27\n */\n\n//added pragma version\npragma solidity ^0.4.0;\n\ncontract x002 {\n  address public x010;\n  address public x009;\n  uint public x007 = 1 ether;\n  uint public x008;\n  uint public x003 = 1 minutes;\n\n  function x002() {\n    x010 = msg.sender;\n    if (msg.value<1 ether) throw;\n  }\n\n  function x006() {\n    if (msg.value<x007/2) throw;\n    x009 = msg.sender;\n    x007 += msg.value/2;\n    // <yes> <report> TIME_MANIPULATION\n    x008 = block.timestamp;\n  }\n\n  function x011() {\n    if (block.timestamp < x008+x003)\n      throw;\n\n    x009.send(x007);\n    x010.send(this.balance-1 ether);\n\n    x009 = 0;\n    x007 = 1 ether;\n    x008 = 0;\n  }\n}\n\ncontract x001 {\n\n  function x004(address x012, uint x005) {\n    if (0<=x005 && x005<1023) {\n      this.x004.gas(msg.gas-2000)(x012, x005+1);\n    }\n    else {\n      x002(x012).x011();\n    }\n  }\n}\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

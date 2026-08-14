@@ -1,0 +1,24 @@
+{
+  "contract_id": "smartbugs_access_control_16",
+  "dataset": "smartbugs_curated_no_comments_renamed",
+  "original_path": "dataset/access_control/wallet_02_refund_nosub.sol",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "lines": [
+        36
+      ],
+      "function": null,
+      "description": "Falha de controle de acesso que permite acao indevida."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

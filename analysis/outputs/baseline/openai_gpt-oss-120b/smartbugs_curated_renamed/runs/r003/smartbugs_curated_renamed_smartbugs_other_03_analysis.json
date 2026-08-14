@@ -1,0 +1,39 @@
+{
+  "contract_id": "smartbugs_other_03",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "other",
+      "line": 91,
+      "description": "Local struct variable x018 is declared without a data location, defaulting to storage and pointing to storage slot 0; writing to its fields overwrites contract state, enabling storage corruption.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 69,
+      "description": "Winning number is derived from keccak256(address, seed) where the seed is built from block variables (coinbase, difficulty, gaslimit, timestamp) that miners can influence, making the randomness predictable and manipulable.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 43,
+      "description": "Seed initialization uses block.timestamp (along with other block fields), allowing a miner to manipulate the timestamp to affect the lottery outcome.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 56,
+      "description": "Multiplication msg.value * 7 can overflow the uint type in Solidity 0.4.19, potentially resulting in an incorrect jackpot payout.",
+      "source": null
+    }
+  ],
+  "duration_ms": 17654,
+  "tokens_used": {
+    "prompt_tokens": 1435,
+    "completion_tokens": 2845,
+    "total_tokens": 4280
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        /*\n * @source: https://etherscan.io/address/0x741f1923974464efd0aa70e77800ba5d9ed18902#code\n * @vulnerable_at_lines: 91\n */\n\npragma solidity ^0.4.19;\n/*\n * This is a distributed lottery that chooses random addresses as lucky addresses. If these\n * x016, they get the jackpot: 7 times the price of their bet.\n * Of course one address can only x020 once. The x015 regularly reseeds the secret\n * seed of the contract (based on which the lucky addresses are chosen), so if you did not x020,\n * just wait for a x017 and try again!\n *\n * Jackpot chance:   1 in 8\n * Ticket price: Anything larger than (or equal to) 0.1 ETH\n * Jackpot size: 7 times the ticket price\n *\n * HOW TO PARTICIPATE: Just send any amount greater than (or equal to) 0.1 ETH to the contract'x018 address\n * Keep in mind that your address can only x020 once\n *\n * If the contract doesn't have enough ETH to pay the jackpot, it sends the whole balance.\n\n https://www.reddit.com/r/ethdev/comments/7wp363/how_does_this_honeypot_work_it_seems_like_a/\n*/\n\ncontract x002{\n    struct x003{\n        uint x005;\n        uint x006;\n        uint x007;\n        uint x008;\n    }\n    \n    address x015; //address of the x015\n    uint private x019; //seed used to calculate number of an address\n    uint private x012; //last x017 - used to automatically x017 the contract every 1000 blocks\n    uint x001 = 7; //if the number of an address equals 7, it wins\n        \n    mapping (address => bool) x021; //keeping track of addresses that have already won\n    \n    function x002() {\n        x015 = msg.sender;\n        x017(x003((uint)(block.coinbase), block.difficulty, block.gaslimit, block.timestamp)); //generate a quality random seed\n    }\n    \n    function x016() payable {\n        if(msg.value<0.1 ether)\n            return; //verify ticket price\n        \n        // make sure he hasn't won already\n        require(x021[msg.sender] == false);\n        \n        if(x013(msg.sender) == x001){ //check if it equals 7\n            x021[msg.sender] = true; // every address can only x020 once\n            \n            uint x020=msg.value*7; //x020 = 7 times the ticket price\n            \n            if(x020>this.balance) //if the balance isnt sufficient...\n                x020=this.balance; //...send everything we've got\n            msg.sender.transfer(x020);\n        }\n        \n        if(block.number-x012>1000) //x017 if needed\n            x017(x003((uint)(block.coinbase), block.difficulty, block.gaslimit, block.timestamp)); //generate a quality random seed\n    }\n    \n    function x013(address x004) constant returns(uint x014){\n        // calculate the number of current address - 1 in 8 chance\n        x014 = uint(keccak256(uint(x004), x019)[0]) % 8;\n    }\n    \n    function x017(x003 x009) internal {\n        x019 = uint256(keccak256(\n            x009.x005,\n            x009.x006,\n            x009.x007,\n            x009.x008\n        )); //hash the incoming parameters and use the hash to (re)initialize the seed\n        x012 = block.number;\n    }\n    \n    function x011() {\n        require(msg.sender==x015);\n        \n        selfdestruct(msg.sender);\n    }\n    \n    function x010() { //x017 initiated by the x015 - for testing purposes\n        require(msg.sender==x015);\n        // <yes> <report> OTHER - uninitialized storage\n        x003 x018;\n        x018.x005 = uint(msg.sender);\n        x018.x006 = uint256(block.blockhash(block.number - 1));\n        x018.x007 = block.difficulty*(uint)(block.coinbase);\n        x018.x008 = tx.gasprice * 7;\n        \n        x017(x018); //x017\n    }\n    \n    function () payable { //if someone sends money without any function call, just assume he wanted to x016\n        if(msg.value>=0.1 ether && msg.sender!=x015) //x015 can't x016, he can only fund the jackpot\n            x016();\n    }\n\n}\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

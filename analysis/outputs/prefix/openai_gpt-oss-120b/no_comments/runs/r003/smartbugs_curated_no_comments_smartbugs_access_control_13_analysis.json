@@ -1,0 +1,69 @@
+{
+  "contract_id": "smartbugs_access_control_13",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 23,
+      "description": "The function DynamicPyramid is public and can be called by anyone to set `creator`, allowing an attacker to take ownership of the contract.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 74,
+      "description": "The `.send` call's return value is ignored; a failed send will not revert and the contract will assume the payout succeeded.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 85,
+      "description": "Owner fee withdrawal uses `creator.send(collectedFees)` without checking the return value, potentially losing fees if the send fails.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 95,
+      "description": "Owner fee withdrawal with a specific amount uses `creator.send(_amt)` without checking the return value.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 103,
+      "description": "Owner fee withdrawal of a percentage uses `creator.send(feesToCollect)` without checking the return value.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 61,
+      "description": "Multiplication `msg.value * pyramidMultiplier` can overflow a 256‑bit unsigned integer for large `msg.value`.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 68,
+      "description": "Addition `balance += (msg.value * (100 - _fee)) / 100` may overflow if `balance` is already large.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 69,
+      "description": "Addition `collectedFees += (msg.value * _fee) / 100` may overflow for large inputs.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 72,
+      "description": "Unbounded `while` loop that iterates over participants and performs external `send` calls can run out of gas or get stuck if a send fails, halting payouts.",
+      "source": null
+    }
+  ],
+  "duration_ms": 11902,
+  "tokens_used": {
+    "prompt_tokens": 1859,
+    "completion_tokens": 1744,
+    "total_tokens": 3603
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7:  \n8:  pragma solidity ^0.4.15;\n9: \n10:  contract Rubixi {\n11: \n12:          \n13:          uint private balance = 0;\n14:          uint private collectedFees = 0;\n15:          uint private feePercent = 10;\n16:          uint private pyramidMultiplier = 300;\n17:          uint private payoutOrder = 0;\n18: \n19:          address private creator;\n20: \n21:          \n22:          \n23:          function DynamicPyramid() {\n24:                  creator = msg.sender; \n25:          }\n26: \n27:          modifier onlyowner {\n28:                  if (msg.sender == creator) _;\n29:          }\n30: \n31:          struct Participant {\n32:                  address etherAddress;\n33:                  uint payout;\n34:          }\n35: \n36:          Participant[] private participants;\n37: \n38:          \n39:          function() {\n40:                  init();\n41:          }\n42: \n43:          \n44:          function init() private {\n45:                  \n46:                  if (msg.value < 1 ether) {\n47:                          collectedFees += msg.value;\n48:                          return;\n49:                  }\n50: \n51:                  uint _fee = feePercent;\n52:                  \n53:                  if (msg.value >= 50 ether) _fee /= 2;\n54: \n55:                  addPayout(_fee);\n56:          }\n57: \n58:          \n59:          function addPayout(uint _fee) private {\n60:                  \n61:                  participants.push(Participant(msg.sender, (msg.value * pyramidMultiplier) / 100));\n62: \n63:                  \n64:                  if (participants.length == 10) pyramidMultiplier = 200;\n65:                  else if (participants.length == 25) pyramidMultiplier = 150;\n66: \n67:                  \n68:                  balance += (msg.value * (100 - _fee)) / 100;\n69:                  collectedFees += (msg.value * _fee) / 100;\n70: \n71:                  \n72:                  while (balance > participants[payoutOrder].payout) {\n73:                          uint payoutToSend = participants[payoutOrder].payout;\n74:                          participants[payoutOrder].etherAddress.send(payoutToSend);\n75: \n76:                          balance -= participants[payoutOrder].payout;\n77:                          payoutOrder += 1;\n78:                  }\n79:          }\n80: \n81:          \n82:          function collectAllFees() onlyowner {\n83:                  if (collectedFees == 0) throw;\n84: \n85:                  creator.send(collectedFees);\n86:                  collectedFees = 0;\n87:          }\n88: \n89:          function collectFeesInEther(uint _amt) onlyowner {\n90:                  _amt *= 1 ether;\n91:                  if (_amt > collectedFees) collectAllFees();\n92: \n93:                  if (collectedFees == 0) throw;\n94: \n95:                  creator.send(_amt);\n96:                  collectedFees -= _amt;\n97:          }\n98: \n99:          function collectPercentOfFees(uint _pcent) onlyowner {\n100:                  if (collectedFees == 0 || _pcent > 100) throw;\n101: \n102:                  uint feesToCollect = collectedFees / 100 * _pcent;\n103:                  creator.send(feesToCollect);\n104:                  collectedFees -= feesToCollect;\n105:          }\n106: \n107:          \n108:          function changeOwner(address _owner) onlyowner {\n109:                  creator = _owner;\n110:          }\n111: \n112:          function changeMultiplier(uint _mult) onlyowner {\n113:                  if (_mult > 300 || _mult < 120) throw;\n114: \n115:                  pyramidMultiplier = _mult;\n116:          }\n117: \n118:          function changeFeePercentage(uint _fee) onlyowner {\n119:                  if (_fee > 10) throw;\n120: \n121:                  feePercent = _fee;\n122:          }\n123: \n124:          \n125:          function currentMultiplier() constant returns(uint multiplier, string info) {\n126:                  multiplier = pyramidMultiplier;\n127:                  info = 'This multiplier applies to you as soon as transaction is received, may be lowered to hasten payouts or increased if payouts are fast enough. Due to no float or decimals, multiplier is x100 for a fractional multiplier e.g. 250 is actually a 2.5x multiplier. Capped at 3x max and 1.2x min.';\n128:          }\n129: \n130:          function currentFeePercentage() constant returns(uint fee, string info) {\n131:                  fee = feePercent;\n132:                  info = 'Shown in % form. Fee is halved(50%) for amounts equal or greater than 50 ethers. (Fee may change, but is capped to a maximum of 10%)';\n133:          }\n134: \n135:          function currentPyramidBalanceApproximately() constant returns(uint pyramidBalance, string info) {\n136:                  pyramidBalance = balance / 1 ether;\n137:                  info = 'All balance values are measured in Ethers, note that due to no decimal placing, these values show up as integers only, within the contract itself you will get the exact decimal value you are supposed to';\n138:          }\n139: \n140:          function nextPayoutWhenPyramidBalanceTotalsApproximately() constant returns(uint balancePayout) {\n141:                  balancePayout = participants[payoutOrder].payout / 1 ether;\n142:          }\n143: \n144:          function feesSeperateFromBalanceApproximately() constant returns(uint fees) {\n145:                  fees = collectedFees / 1 ether;\n146:          }\n147: \n148:          function totalParticipants() constant returns(uint count) {\n149:                  count = participants.length;\n150:          }\n151: \n152:          function numberOfParticipantsWaitingForPayout() constant returns(uint count) {\n153:                  count = participants.length - payoutOrder;\n154:          }\n155: \n156:          function participantDetails(uint orderInPyramid) constant returns(address Address, uint Payout) {\n157:                  if (orderInPyramid <= participants.length) {\n158:                          Address = participants[orderInPyramid].etherAddress;\n159:                          Payout = participants[orderInPyramid].payout / 1 ether;\n160:                  }\n161:          }\n162:  }\n163: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

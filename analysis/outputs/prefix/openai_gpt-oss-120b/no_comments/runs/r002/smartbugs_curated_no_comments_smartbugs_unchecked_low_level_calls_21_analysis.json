@@ -1,0 +1,57 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_21",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "reentrancy",
+      "line": 198,
+      "description": "External call to whale via low‑level call is made before updating totalDonated, allowing a malicious whale contract to re‑enter and manipulate state.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 210,
+      "description": "External call to whale via low‑level call is made before updating totalDonated, creating a re‑entrancy window.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 198,
+      "description": "Result of whale.call is not checked; failure of the call is ignored.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 210,
+      "description": "Result of whale.call is not checked; failure of the call is ignored.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 200,
+      "description": "totalDonated is increased with \"+=\" without overflow protection; could overflow in Solidity 0.4.24.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 212,
+      "description": "totalDonated is increased with \"+=\" without overflow protection; could overflow.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 150,
+      "description": "Winning number is derived from blockhash and sender address, which is manipulable by miners and thus not a secure source of randomness.",
+      "source": null
+    }
+  ],
+  "duration_ms": 13956,
+  "tokens_used": {
+    "prompt_tokens": 2166,
+    "completion_tokens": 1994,
+    "total_tokens": 4160
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: pragma solidity ^0.4.24;\n8: \n9: contract PoCGame\n10: {\n11:     \n12:     \n13: \n14: \n15:      \n16:     modifier onlyOwner()\n17:     {\n18:         require(msg.sender == owner);\n19:         _;\n20:     }\n21:     \n22:    modifier isOpenToPublic()\n23:     {\n24:         require(openToPublic);\n25:         _;\n26:     }\n27: \n28:     modifier onlyRealPeople()\n29:     {\n30:           require (msg.sender == tx.origin);\n31:         _;\n32:     }\n33: \n34:     modifier  onlyPlayers()\n35:     { \n36:         require (wagers[msg.sender] > 0); \n37:         _; \n38:     }\n39:     \n40:    \n41:     \n42: \n43: \n44:     event Wager(uint256 amount, address depositer);\n45:     event Win(uint256 amount, address paidTo);\n46:     event Lose(uint256 amount, address loser);\n47:     event Donate(uint256 amount, address paidTo, address donator);\n48:     event DifficultyChanged(uint256 currentDifficulty);\n49:     event BetLimitChanged(uint256 currentBetLimit);\n50: \n51:     \n52: \n53: \n54:     address private whale;\n55:     uint256 betLimit;\n56:     uint difficulty;\n57:     uint private randomSeed;\n58:     address owner;\n59:     mapping(address => uint256) timestamps;\n60:     mapping(address => uint256) wagers;\n61:     bool openToPublic;\n62:     uint256 totalDonated;\n63: \n64:     \n65: \n66: \n67:     constructor(address whaleAddress, uint256 wagerLimit) \n68:     onlyRealPeople()\n69:     public \n70:     {\n71:         openToPublic = false;\n72:         owner = msg.sender;\n73:         whale = whaleAddress;\n74:         totalDonated = 0;\n75:         betLimit = wagerLimit;\n76:         \n77:     }\n78: \n79: \n80:     \n81: \n82: \n83:     function OpenToThePublic() \n84:     onlyOwner()\n85:     public\n86:     {\n87:         openToPublic = true;\n88:     }\n89:     \n90:     \n91: \n92: \n93:     function AdjustBetAmounts(uint256 amount) \n94:     onlyOwner()\n95:     public\n96:     {\n97:         betLimit = amount;\n98:         \n99:         emit BetLimitChanged(betLimit);\n100:     }\n101:     \n102:      \n103: \n104: \n105:     function AdjustDifficulty(uint256 amount) \n106:     onlyOwner()\n107:     public\n108:     {\n109:         difficulty = amount;\n110:         \n111:         emit DifficultyChanged(difficulty);\n112:     }\n113:     \n114:     \n115:     function() public payable { }\n116: \n117:     \n118: \n119: \n120:     function wager()\n121:     isOpenToPublic()\n122:     onlyRealPeople() \n123:     payable\n124:     public \n125:     {\n126:         \n127:         require(msg.value == betLimit);\n128: \n129:         \n130:         timestamps[msg.sender] = block.number;\n131:         wagers[msg.sender] = msg.value;\n132:         emit Wager(msg.value, msg.sender);\n133:     }\n134:     \n135:     \n136: \n137: \n138:     function play()\n139:     isOpenToPublic()\n140:     onlyRealPeople()\n141:     onlyPlayers()\n142:     public\n143:     {\n144:         uint256 blockNumber = timestamps[msg.sender];\n145:         if(blockNumber < block.number)\n146:         {\n147:             timestamps[msg.sender] = 0;\n148:             wagers[msg.sender] = 0;\n149:     \n150:             uint256 winningNumber = uint256(keccak256(abi.encodePacked(blockhash(blockNumber),  msg.sender)))%difficulty +1;\n151:     \n152:             if(winningNumber == difficulty / 2)\n153:             {\n154:                 payout(msg.sender);\n155:             }\n156:             else \n157:             {\n158:                 \n159:                 loseWager(betLimit / 2);\n160:             }    \n161:         }\n162:         else\n163:         {\n164:             revert();\n165:         }\n166:     }\n167: \n168:     \n169: \n170: \n171:     function donate()\n172:     isOpenToPublic()\n173:     public \n174:     payable\n175:     {\n176:         donateToWhale(msg.value);\n177:     }\n178: \n179:     \n180: \n181: \n182:     function payout(address winner) \n183:     internal \n184:     {\n185:         uint256 ethToTransfer = address(this).balance / 2;\n186:         \n187:         winner.transfer(ethToTransfer);\n188:         emit Win(ethToTransfer, winner);\n189:     }\n190: \n191:     \n192: \n193: \n194:     function donateToWhale(uint256 amount) \n195:     internal \n196:     {\n197:         \n198:         whale.call.value(amount)(bytes4(keccak256(\"donate()\")));\n199:         totalDonated += amount;\n200:         emit Donate(amount, whale, msg.sender);\n201:     }\n202: \n203:     \n204: \n205: \n206:     function loseWager(uint256 amount) \n207:     internal \n208:     {\n209:         \n210:         whale.call.value(amount)(bytes4(keccak256(\"donate()\")));\n211:         totalDonated += amount;\n212:         emit Lose(amount, msg.sender);\n213:     }\n214:     \n215: \n216:     \n217: \n218: \n219:     function ethBalance() \n220:     public \n221:     view \n222:     returns (uint256)\n223:     {\n224:         return address(this).balance;\n225:     }\n226:     \n227:     \n228:     \n229: \n230: \n231:     function currentDifficulty() \n232:     public \n233:     view \n234:     returns (uint256)\n235:     {\n236:         return difficulty;\n237:     }\n238:     \n239:     \n240:     \n241: \n242: \n243:     function currentBetLimit() \n244:     public \n245:     view \n246:     returns (uint256)\n247:     {\n248:         return betLimit;\n249:     }\n250:     \n251:     function hasPlayerWagered(address player)\n252:     public \n253:     view \n254:     returns (bool)\n255:     {\n256:         if(wagers[player] > 0)\n257:         {\n258:             return true;\n259:         }\n260:         else\n261:         {\n262:             return false;\n263:         }\n264:         \n265:     }\n266: \n267:     \n268: \n269: \n270:     function winnersPot() \n271:     public \n272:     view \n273:     returns (uint256)\n274:     {\n275:         return address(this).balance / 2;\n276:     }\n277: \n278:     \n279: \n280: \n281:     function transferAnyERC20Token(address tokenAddress, address tokenOwner, uint tokens) \n282:     public \n283:     onlyOwner() \n284:     returns (bool success) \n285:     {\n286:         return ERC20Interface(tokenAddress).transfer(tokenOwner, tokens);\n287:     }\n288: }\n289: \n290: \n291: contract ERC20Interface \n292: {\n293:     function transfer(address to, uint256 tokens) public returns (bool success);\n294: }\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

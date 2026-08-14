@@ -1,0 +1,28 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_48",
+  "dataset": "smartbugs_curated",
+  "original_path": "dataset/unchecked_low_level_calls/etherpot_lotto.sol",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "lines": [
+        109
+      ],
+      "function": null,
+      "description": "Retorno de chamada low-level nao verificado corretamente."
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "lines": [
+        141
+      ],
+      "function": null,
+      "description": "Retorno de chamada low-level nao verificado corretamente."
+    }
+  ],
+  "num_vulnerabilities": 2,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

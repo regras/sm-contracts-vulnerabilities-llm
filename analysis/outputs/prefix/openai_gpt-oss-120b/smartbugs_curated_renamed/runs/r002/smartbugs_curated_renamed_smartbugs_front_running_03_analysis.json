@@ -1,0 +1,39 @@
+{
+  "contract_id": "smartbugs_front_running_03",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "front_running",
+      "line": 23,
+      "description": "Transfers x005 before it is updated, allowing an attacker to front‑run and withdraw the previous amount.",
+      "source": null
+    },
+    {
+      "type": "front_running",
+      "line": 31,
+      "description": "Transfers x005 to msg.sender before x003 is set, enabling a front‑runner to extract funds before the state change.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 27,
+      "description": "Function x002 lacks any authorization check, so any address can call it and withdraw the contract balance.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 23,
+      "description": "Uses .transfer which forwards only 2300 gas; if x004 is a contract with a costly fallback, the call will revert and block further execution.",
+      "source": null
+    }
+  ],
+  "duration_ms": 13703,
+  "tokens_used": {
+    "prompt_tokens": 735,
+    "completion_tokens": 1054,
+    "total_tokens": 1789
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @source: https://github.com/ConsenSys/evm-analyzer-benchmark-suite\n3:  * @author: Suhabe Bugrara\n4:  * @vulnerable_at_lines: 23,31\n5:  */\n6: \n7: pragma solidity ^0.4.16;\n8: \n9: contract x001 {\n10:     address public x004;\n11:     bool public x003;\n12:     uint public x005;\n13: \n14:     function x001() public {\n15:         x004 = msg.sender;\n16:     }\n17: \n18:     function x006() public payable {\n19:         require (!x003);\n20: \n21:         require(msg.sender == x004);\n22:         // <yes> <report> FRONT_RUNNING\n23:         x004.transfer(x005);\n24:         x005 = msg.value;\n25:     }\n26: \n27:     function x002(uint256 x007) {\n28:         require (!x003);\n29:         require(x007 < 10);\n30:         // <yes> <report> FRONT_RUNNING\n31:         msg.sender.transfer(x005);\n32:         x003 = true;\n33:     }\n34: }\n35: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

@@ -1,0 +1,21 @@
+{
+  "contract_id": "smartbugs_bad_randomness_06",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "line": 35,
+      "description": "Randomness is derived from block data (block number / blockhash via x003), which is predictable and manipulable by miners, allowing prediction of the lottery outcome.",
+      "source": null
+    }
+  ],
+  "duration_ms": 20228,
+  "tokens_used": {
+    "prompt_tokens": 890,
+    "completion_tokens": 1374,
+    "total_tokens": 2264
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @source: https://github.com/SmartContractSecurity/SWC-registry/blob/master/test_cases/weak_randomness/old_blockhash.sol\n3:  * @author: -\n4:  * @vulnerable_at_lines: 35\n5:  */\n6: \n7: pragma solidity ^0.4.24;\n8: \n9: //Based on the the Capture the Ether challange at https://capturetheether.com/challenges/lotteries/predict-the-block-x006/\n10: //Note that while it seems to have a 1/2^256 chance you x004 the right x006, actually x003 returns zero for blocks numbers that are more than 256 blocks ago so you can x004 zero and wait.\n11: contract x001 {\n12: \n13:     struct x004{\n14:       uint block;\n15:       bytes32 x004;\n16:     }\n17: \n18:     mapping(address => x004) x005;\n19: \n20:     constructor() public payable {\n21:         require(msg.value == 1 ether);\n22:     }\n23: \n24:     function x007(bytes32 x006) public payable {\n25:         require(x005[msg.sender].block == 0);\n26:         require(msg.value == 1 ether);\n27: \n28:         x005[msg.sender].x004 = x006;\n29:         x005[msg.sender].block  = block.number + 1;\n30:     }\n31: \n32:     function x008() public {\n33:         require(block.number > x005[msg.sender].block);\n34:         // <yes> <report> BAD_RANDOMNESS\n35:         bytes32 x002 = x003(x005[msg.sender].block);\n36: \n37:         x005[msg.sender].block = 0;\n38:         if (x005[msg.sender].x004 == x002) {\n39:             msg.sender.transfer(2 ether);\n40:         }\n41:     }\n42: }\n43: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

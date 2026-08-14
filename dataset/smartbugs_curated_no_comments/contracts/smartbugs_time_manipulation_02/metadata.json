@@ -1,0 +1,24 @@
+{
+  "contract_id": "smartbugs_time_manipulation_02",
+  "dataset": "smartbugs_curated_no_comments",
+  "original_path": "dataset/time_manipulation/governmental_survey.sol",
+  "vulnerabilities": [
+    {
+      "type": "time_manipulation",
+      "lines": [
+        27
+      ],
+      "function": null,
+      "description": "Uso inseguro de timestamp/bloco em logica critica."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

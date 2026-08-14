@@ -1,0 +1,69 @@
+{
+  "contract_id": "smartbugs_bad_randomness_05",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 57,
+      "description": "msg.sender.send(msg.value) return value is ignored; failure to send will not revert.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 71,
+      "description": "msg.sender.send(msg.value - 1 ether) return value is ignored.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 99,
+      "description": "theEntry.entryAddress.send(payout) return value is ignored; payout may fail silently.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 116,
+      "description": "owner.send(fees) return value is ignored; fee transfer may fail.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 124,
+      "description": "rand() uses blockhash and block number for randomness, which can be manipulated by miners.",
+      "source": null
+    },
+    {
+      "type": "other",
+      "line": 144,
+      "description": "changeFee() checks the old fee instead of newFee, allowing the owner to set fee > 5.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 89,
+      "description": "balance += (dValue * (100 - fee)) / 100 may overflow if dValue or fee are large; no SafeMath used.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 99,
+      "description": "Using .send for payout can cause funds to be locked if the recipient contract rejects the 2300 gas stipend.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 116,
+      "description": "owner.send(fees) can lock fee funds if the owner's address is a contract that rejects the transfer.",
+      "source": null
+    }
+  ],
+  "duration_ms": 27447,
+  "tokens_used": {
+    "prompt_tokens": 1441,
+    "completion_tokens": 4973,
+    "total_tokens": 6414
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        \n\n\n\n\n\n\n \npragma solidity ^0.4.0;\n\n contract LuckyDoubler {\n\n\n\n\n\n\n\n\n\n    address private owner;\n\n    \n    uint private balance = 0;\n    uint private fee = 5;\n    uint private multiplier = 125;\n\n    mapping (address => User) private users;\n    Entry[] private entries;\n    uint[] private unpaidEntries;\n\n    \n    function LuckyDoubler() {\n        owner = msg.sender;\n    }\n\n    modifier onlyowner { if (msg.sender == owner) _; }\n\n    struct User {\n        address id;\n        uint deposits;\n        uint payoutsReceived;\n    }\n\n    struct Entry {\n        address entryAddress;\n        uint deposit;\n        uint payout;\n        bool paid;\n    }\n\n    \n    function() {\n        init();\n    }\n\n    function init() private{\n\n        if (msg.value < 1 ether) {\n             msg.sender.send(msg.value);\n            return;\n        }\n\n        join();\n    }\n\n    function join() private {\n\n        \n        uint dValue = 1 ether;\n\n        if (msg.value > 1 ether) {\n\n        \tmsg.sender.send(msg.value - 1 ether);\n        \tdValue = 1 ether;\n        }\n\n        \n        if (users[msg.sender].id == address(0))\n        {\n            users[msg.sender].id = msg.sender;\n            users[msg.sender].deposits = 0;\n            users[msg.sender].payoutsReceived = 0;\n        }\n\n        \n        entries.push(Entry(msg.sender, dValue, (dValue * (multiplier) / 100), false));\n        users[msg.sender].deposits++;\n        unpaidEntries.push(entries.length -1);\n\n        \n        balance += (dValue * (100 - fee)) / 100;\n\n        uint index = unpaidEntries.length > 1 ? rand(unpaidEntries.length) : 0;\n        Entry theEntry = entries[unpaidEntries[index]];\n\n        \n        if (balance > theEntry.payout) {\n\n            uint payout = theEntry.payout;\n\n            theEntry.entryAddress.send(payout);\n            theEntry.paid = true;\n            users[theEntry.entryAddress].payoutsReceived++;\n\n            balance -= payout;\n\n            if (index < unpaidEntries.length - 1)\n                unpaidEntries[index] = unpaidEntries[unpaidEntries.length - 1];\n\n            unpaidEntries.length--;\n\n        }\n\n        \n        uint fees = this.balance - balance;\n        if (fees > 0)\n        {\n                owner.send(fees);\n        }\n\n    }\n\n    \n    uint256 constant private FACTOR =  1157920892373161954235709850086879078532699846656405640394575840079131296399;\n    \n    function rand(uint max) constant private returns (uint256 result){\n        uint256 factor = FACTOR * 100 / max;\n        uint256 lastBlockNumber = block.number - 1;\n        uint256 hashVal = uint256(block.blockhash(lastBlockNumber));\n\n        return uint256((uint256(hashVal) / factor)) % max;\n    }\n\n\n    \n    function changeOwner(address newOwner) onlyowner {\n        owner = newOwner;\n    }\n\n    function changeMultiplier(uint multi) onlyowner {\n        if (multi < 110 || multi > 150) throw;\n\n        multiplier = multi;\n    }\n\n    function changeFee(uint newFee) onlyowner {\n        if (fee > 5)\n            throw;\n        fee = newFee;\n    }\n\n\n    \n    function multiplierFactor() constant returns (uint factor, string info) {\n        factor = multiplier;\n        info = 'The current multiplier applied to all deposits. Min 110%, max 150%.';\n    }\n\n    function currentFee() constant returns (uint feePercentage, string info) {\n        feePercentage = fee;\n        info = 'The fee percentage applied to all deposits. It can change to speed payouts (max 5%).';\n    }\n\n    function totalEntries() constant returns (uint count, string info) {\n        count = entries.length;\n        info = 'The number of deposits.';\n    }\n\n    function userStats(address user) constant returns (uint deposits, uint payouts, string info)\n    {\n        if (users[user].id != address(0x0))\n        {\n            deposits = users[user].deposits;\n            payouts = users[user].payoutsReceived;\n            info = 'Users stats: total deposits, payouts received.';\n        }\n    }\n\n    function entryDetails(uint index) constant returns (address user, uint payout, bool paid, string info)\n    {\n        if (index < entries.length) {\n            user = entries[index].entryAddress;\n            payout = entries[index].payout / 1 finney;\n            paid = entries[index].paid;\n            info = 'Entry info: user address, expected payout in Finneys, payout status.';\n        }\n    }\n\n\n}\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

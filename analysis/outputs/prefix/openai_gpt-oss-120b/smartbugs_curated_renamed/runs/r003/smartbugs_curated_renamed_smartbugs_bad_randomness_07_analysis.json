@@ -1,0 +1,39 @@
+{
+  "contract_id": "smartbugs_bad_randomness_07",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "line": 12,
+      "description": "Initializes state variable with block.timestamp, which is predictable and manipulable, making it unsuitable for randomness.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 18,
+      "description": "Computes a value using block.timestamp and block.number, both controllable by miners, leading to predictable randomness.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 20,
+      "description": "Derives a pseudo‑random value from block.number and block.timestamp, both of which can be influenced by miners.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 22,
+      "description": "Uses a deterministic function (x002) on a value that is built from block data, continuing the reliance on predictable sources for randomness.",
+      "source": null
+    }
+  ],
+  "duration_ms": 14319,
+  "tokens_used": {
+    "prompt_tokens": 809,
+    "completion_tokens": 845,
+    "total_tokens": 1654
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @source: https://github.com/SmartContractSecurity/SWC-registry/blob/master/test_cases/weak_randomness/random_number_generator.sol\n3:  * @author: -\n4:  * @vulnerable_at_lines: 12,18,20,22\n5:  */\n6: \n7: pragma solidity ^0.4.25;\n8: \n9: // Based on TheRun contract deployed at 0xcac337492149bDB66b088bf5914beDfBf78cCC18.\n10: contract x001 {\n11:   // <yes> <report> BAD_RANDOMNESS\n12:   uint256 private x007 =  block.timestamp;\n13: \n14:   function x005(uint x004) view private returns (uint256 x006) {\n15:     // Get the best x008 for randomness\n16:     uint256 x009 = x007 * 100 / x004;\n17:     // <yes> <report> BAD_RANDOMNESS\n18:     uint256 x010 = x007 * block.number / (x007 % 5);\n19:     // <yes> <report> BAD_RANDOMNESS\n20:     uint256 x008 = block.number / 3 + (x007 % 300) + x010;\n21:     // <yes> <report> BAD_RANDOMNESS\n22:     uint256 x003 = uint256(x002(x008));\n23:     // Random number between 1 and x004\n24:     return uint256((x003 / x009)) % x004 + 1;\n25:   }\n26: }\n27: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

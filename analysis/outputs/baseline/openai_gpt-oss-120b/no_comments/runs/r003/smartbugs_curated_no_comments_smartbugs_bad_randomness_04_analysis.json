@@ -1,0 +1,33 @@
+{
+  "contract_id": "smartbugs_bad_randomness_04",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "line": 34,
+      "description": "Uses block.number % 2 to decide win, which is predictable and can be manipulated by miners.",
+      "source": null
+    },
+    {
+      "type": "front_running",
+      "line": 34,
+      "description": "Win condition depends on block number parity, enabling users to wait for favorable blocks and front‑run the bet.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 53,
+      "description": "Loops over an unbounded bets array; with many entries the gas cost may exceed block limits, preventing getBets from completing.",
+      "source": null
+    }
+  ],
+  "duration_ms": 18106,
+  "tokens_used": {
+    "prompt_tokens": 693,
+    "completion_tokens": 3396,
+    "total_tokens": 4089
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        \n\n\n\n\n\n\n \n  pragma solidity ^0.4.0;\n  \n contract Lottery {\n     event GetBet(uint betAmount, uint blockNumber, bool won);\n\n     struct Bet {\n         uint betAmount;\n         uint blockNumber;\n         bool won;\n     }\n\n     address private organizer;\n     Bet[] private bets;\n\n     \n     function Lottery() {\n         organizer = msg.sender;\n     }\n\n     \n     function() {\n         throw;\n     }\n\n     \n     function makeBet() {\n         \n         \n         \n         bool won = (block.number % 2) == 0;\n\n         \n         \n         bets.push(Bet(msg.value, block.number, won));\n\n         \n         if(won) {\n             if(!msg.sender.send(msg.value)) {\n                 \n                 throw;\n             }\n         }\n     }\n\n     \n     function getBets() {\n         if(msg.sender != organizer) { throw; }\n\n         for (uint i = 0; i < bets.length; i++) {\n             GetBet(bets[i].betAmount, bets[i].blockNumber, bets[i].won);\n         }\n     }\n\n     \n     function destroy() {\n         if(msg.sender != organizer) { throw; }\n\n         suicide(organizer);\n     }\n }\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

@@ -1,0 +1,99 @@
+{
+  "contract_id": "smartbugs_access_control_13",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 23,
+      "description": "Function x002 allows any caller to set the privileged address x022, enabling takeover of owner‑only functions.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 27,
+      "description": "Modifier x037 does not enforce any restriction (missing require/revert), so functions using it are effectively unrestricted.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 74,
+      "description": ".send is called without checking its return value, ignoring possible failure.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 85,
+      "description": ".send to x022 in x017 is unchecked, allowing silent failure.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 95,
+      "description": ".send to x022 in x018 is unchecked, ignoring the success flag.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 103,
+      "description": ".send to x022 in x019 is unchecked, ignoring the success flag.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 61,
+      "description": "Multiplication of msg.value by x045 can overflow 256‑bit uint.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 68,
+      "description": "Multiplication of msg.value by (100 - x008) may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 69,
+      "description": "Multiplication of msg.value by x008 may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 90,
+      "description": "Multiplying input x007 by 1 ether can overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 102,
+      "description": "Expression x020 / 100 * x011 may overflow when x020 is large.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 39,
+      "description": "Fallback function is not payable, preventing the contract from receiving ether.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 71,
+      "description": "Unbounded while loop may run out of gas, blocking payouts to participants.",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 158,
+      "description": "Off‑by‑one index check allows out‑of‑bounds array access, causing a revert.",
+      "source": null
+    }
+  ],
+  "duration_ms": 15130,
+  "tokens_used": {
+    "prompt_tokens": 2100,
+    "completion_tokens": 2987,
+    "total_tokens": 5087
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @source: https://github.com/trailofbits/not-so-smart-contracts/blob/master/wrong_constructor_name/Rubixi_source_code/x005.sol\n3:  * @author: -\n4: * @vulnerable_at_lines: 23,24\n5:  */\n6: \n7:  // 0xe82719202e5965Cf5D9B6673B7503a3b92DE20be#code\n8:  pragma solidity ^0.4.15;\n9: \n10:  contract x005 {\n11: \n12:          //Declare variables for storage critical to contract\n13:          uint private balance = 0;\n14:          uint private x020 = 0;\n15:          uint private x028 = 10;\n16:          uint private x045 = 300;\n17:          uint private x042 = 0;\n18: \n19:          address private x022;\n20: \n21:          //Sets x022\n22:          // <yes> <report> ACCESS_CONTROL\n23:          function x002() {\n24:                  x022 = msg.sender; //anyone can call this\n25:          }\n26: \n27:          modifier x037 {\n28:                  if (msg.sender == x022) x006;\n29:          }\n30: \n31:          struct x003 {\n32:                  address x026;\n33:                  uint x041;\n34:          }\n35: \n36:          x003[] private x040;\n37: \n38:          //Fallback function\n39:          function() {\n40:                  x033();\n41:          }\n42: \n43:          //x033 function run on fallback\n44:          function x033() private {\n45:                  //Ensures only tx with value of 1 ether or greater are processed and added to pyramid\n46:                  if (msg.value < 1 ether) {\n47:                          x020 += msg.value;\n48:                          return;\n49:                  }\n50: \n51:                  uint x008 = x028;\n52:                  //50% x027 rebate on any ether value of 50 or greater\n53:                  if (msg.value >= 50 ether) x008 /= 2;\n54: \n55:                  x012(x008);\n56:          }\n57: \n58:          //Function called for valid tx to the contract\n59:          function x012(uint x008) private {\n60:                  //Adds new address to participant array\n61:                  x040.push(x003(msg.sender, (msg.value * x045) / 100));\n62: \n63:                  //These statements ensure a quicker x041 system to later pyramid entrants, so the pyramid has a longer lifespan\n64:                  if (x040.length == 10) x045 = 200;\n65:                  else if (x040.length == 25) x045 = 150;\n66: \n67:                  // collect x029 and update contract balance\n68:                  balance += (msg.value * (100 - x008)) / 100;\n69:                  x020 += (msg.value * x008) / 100;\n70: \n71:                  //Pays earlier participiants if balance sufficient\n72:                  while (balance > x040[x042].x041) {\n73:                          uint x043 = x040[x042].x041;\n74:                          x040[x042].x026.send(x043);\n75: \n76:                          balance -= x040[x042].x041;\n77:                          x042 += 1;\n78:                  }\n79:          }\n80: \n81:          //Fee functions for x022\n82:          function x017() x037 {\n83:                  if (x020 == 0) throw;\n84: \n85:                  x022.send(x020);\n86:                  x020 = 0;\n87:          }\n88: \n89:          function x018(uint x007) x037 {\n90:                  x007 *= 1 ether;\n91:                  if (x007 > x020) x017();\n92: \n93:                  if (x020 == 0) throw;\n94: \n95:                  x022.send(x007);\n96:                  x020 -= x007;\n97:          }\n98: \n99:          function x019(uint x011) x037 {\n100:                  if (x020 == 0 || x011 > 100) throw;\n101: \n102:                  uint x031 = x020 / 100 * x011;\n103:                  x022.send(x031);\n104:                  x020 -= x031;\n105:          }\n106: \n107:          //Functions for changing variables related to the contract\n108:          function x016(address x010) x037 {\n109:                  x022 = x010;\n110:          }\n111: \n112:          function x015(uint x009) x037 {\n113:                  if (x009 > 300 || x009 < 120) throw;\n114: \n115:                  x045 = x009;\n116:          }\n117: \n118:          function x014(uint x008) x037 {\n119:                  if (x008 > 10) throw;\n120: \n121:                  x028 = x008;\n122:          }\n123: \n124:          //Functions to provide information to end-user using JSON interface or other interfaces\n125:          function x024() constant returns(uint x034, string x032) {\n126:                  x034 = x045;\n127:                  x032 = 'This x034 applies to you as soon as transaction is received, may be lowered to hasten payouts or increased if payouts are fast enough. Due to no float or decimals, x034 is x100 for a fractional x034 e.g. 250 is actually a 2.5x x034. Capped at 3x max and 1.2x min.';\n128:          }\n129: \n130:          function x023() constant returns(uint x027, string x032) {\n131:                  x027 = x028;\n132:                  x032 = 'Shown in % form. Fee is halved(50%) for amounts equal or greater than 50 ethers. (Fee may change, but is capped to a maximum of 10%)';\n133:          }\n134: \n135:          function x025() constant returns(uint x044, string x032) {\n136:                  x044 = balance / 1 ether;\n137:                  x032 = 'All balance values are measured in Ethers, note that due to no decimal placing, these values show up as integers only, within the contract itself you will get the exact decimal value you are supposed to';\n138:          }\n139: \n140:          function x035() constant returns(uint x013) {\n141:                  x013 = x040[x042].x041 / 1 ether;\n142:          }\n143: \n144:          function x030() constant returns(uint x029) {\n145:                  x029 = x020 / 1 ether;\n146:          }\n147: \n148:          function x046() constant returns(uint x021) {\n149:                  x021 = x040.length;\n150:          }\n151: \n152:          function x036() constant returns(uint x021) {\n153:                  x021 = x040.length - x042;\n154:          }\n155: \n156:          function x039(uint x038) constant returns(address x001, uint x004) {\n157:                  if (x038 <= x040.length) {\n158:                          x001 = x040[x038].x026;\n159:                          x004 = x040[x038].x041 / 1 ether;\n160:                  }\n161:          }\n162:  }\n163: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

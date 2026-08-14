@@ -1,0 +1,64 @@
+{
+  "contract_id": "smartbugs_arithmetic_12",
+  "dataset": "smartbugs_curated_no_comments",
+  "original_path": "dataset/arithmetic/overflow_single_tx.sol",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "lines": [
+        18
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    },
+    {
+      "type": "arithmetic",
+      "lines": [
+        24
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    },
+    {
+      "type": "arithmetic",
+      "lines": [
+        30
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    },
+    {
+      "type": "arithmetic",
+      "lines": [
+        36
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    },
+    {
+      "type": "arithmetic",
+      "lines": [
+        42
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    },
+    {
+      "type": "arithmetic",
+      "lines": [
+        48
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    }
+  ],
+  "num_vulnerabilities": 6,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

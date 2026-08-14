@@ -1,0 +1,60 @@
+{
+  "contract_id": "smartbugs_bad_randomness_02",
+  "dataset": "smartbugs_curated_renamed",
+  "original_path": "dataset/bad_randomness/etheraffle.sol",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "lines": [
+        49
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    },
+    {
+      "type": "bad_randomness",
+      "lines": [
+        99
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    },
+    {
+      "type": "bad_randomness",
+      "lines": [
+        101
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    },
+    {
+      "type": "bad_randomness",
+      "lines": [
+        103
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    },
+    {
+      "type": "bad_randomness",
+      "lines": [
+        114
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    },
+    {
+      "type": "bad_randomness",
+      "lines": [
+        158
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    }
+  ],
+  "num_vulnerabilities": 6,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "contract_id": "smartbugs_other_03",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 48,
+      "description": "Multiplication `msg.value * 7` can overflow the uint type, causing wrap‑around and allowing an attacker to receive an incorrect (potentially huge) payout.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 61,
+      "description": "The lucky number is derived from `keccak256(uint(addr), secretSeed)[0] % 8`, where `secretSeed` is built only from block data (coinbase, difficulty, gaslimit, timestamp). These inputs are predictable/controllable by miners, making the randomness insecure.",
+      "source": null
+    },
+    {
+      "type": "front_running",
+      "line": 61,
+      "description": "Because `secretSeed` is deterministic and based on public block information, an attacker can compute the lucky number off‑chain before sending the transaction and front‑run the lottery.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 35,
+      "description": "The contract uses `block.timestamp` when reseeding the random seed, which miners can manipulate within a small window, influencing the outcome of the lottery.",
+      "source": null
+    }
+  ],
+  "duration_ms": 15796,
+  "tokens_used": {
+    "prompt_tokens": 941,
+    "completion_tokens": 2471,
+    "total_tokens": 3412
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        \n\n\n\n\npragma solidity ^0.4.19;\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ncontract OpenAddressLottery{\n    struct SeedComponents{\n        uint component1;\n        uint component2;\n        uint component3;\n        uint component4;\n    }\n    \n    address owner; \n    uint private secretSeed; \n    uint private lastReseed; \n    uint LuckyNumber = 7; \n        \n    mapping (address => bool) winner; \n    \n    function OpenAddressLottery() {\n        owner = msg.sender;\n        reseed(SeedComponents((uint)(block.coinbase), block.difficulty, block.gaslimit, block.timestamp)); \n    }\n    \n    function participate() payable {\n        if(msg.value<0.1 ether)\n            return; \n        \n        \n        require(winner[msg.sender] == false);\n        \n        if(luckyNumberOfAddress(msg.sender) == LuckyNumber){ \n            winner[msg.sender] = true; \n            \n            uint win=msg.value*7; \n            \n            if(win>this.balance) \n                win=this.balance; \n            msg.sender.transfer(win);\n        }\n        \n        if(block.number-lastReseed>1000) \n            reseed(SeedComponents((uint)(block.coinbase), block.difficulty, block.gaslimit, block.timestamp)); \n    }\n    \n    function luckyNumberOfAddress(address addr) constant returns(uint n){\n        \n        n = uint(keccak256(uint(addr), secretSeed)[0]) % 8;\n    }\n    \n    function reseed(SeedComponents components) internal {\n        secretSeed = uint256(keccak256(\n            components.component1,\n            components.component2,\n            components.component3,\n            components.component4\n        )); \n        lastReseed = block.number;\n    }\n    \n    function kill() {\n        require(msg.sender==owner);\n        \n        selfdestruct(msg.sender);\n    }\n    \n    function forceReseed() { \n        require(msg.sender==owner);\n        \n        SeedComponents s;\n        s.component1 = uint(msg.sender);\n        s.component2 = uint256(block.blockhash(block.number - 1));\n        s.component3 = block.difficulty*(uint)(block.coinbase);\n        s.component4 = tx.gasprice * 7;\n        \n        reseed(s); \n    }\n    \n    function () payable { \n        if(msg.value>=0.1 ether && msg.sender!=owner) \n            participate();\n    }\n\n}\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

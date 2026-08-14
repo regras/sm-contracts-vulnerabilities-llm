@@ -1,0 +1,20 @@
+{
+  "contract_id": "smartbugs_reentrancy_14",
+  "dataset": "smartbugs_curated",
+  "original_path": "dataset/reentrancy/0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8.sol",
+  "vulnerabilities": [
+    {
+      "type": "reentrancy",
+      "lines": [
+        54
+      ],
+      "function": null,
+      "description": "Reentrada por chamada externa antes de atualizar estado critico."
+    }
+  ],
+  "num_vulnerabilities": 1,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

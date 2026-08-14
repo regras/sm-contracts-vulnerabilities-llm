@@ -1,0 +1,27 @@
+{
+    "name": "indefinido",
+    "version": "1.0.0",
+    "description": "",
+    "main": "scripts/dataset-generator/rename_contracts.js",
+    "scripts": {
+        "rename": "node scripts/dataset-generator/rename_contracts.js",
+        "rename:test": "node scripts/dataset-generator/test_rename.js",
+        "rename:validate": "node scripts/dataset-generator/validate_rename.js",
+        "create-no-comments": "node scripts/dataset-generator/create_no_comments.js",
+        "create-adversarial": "node scripts/dataset-generator/create_adversarial.js",
+        "migrate-datasets": "node scripts/dataset-generator/migrate_datasets.js"
+    },
+    "devDependencies": {},
+    "dependencies": {
+        "@solidity-parser/parser": "^0.16.1"
+    },
+    "keywords": [
+        "solidity",
+        "smart-contracts",
+        "vulnerability-analysis",
+        "langgraph",
+        "security"
+    ],
+    "author": "SmartIA Research Team",
+    "license": "MIT"
+}

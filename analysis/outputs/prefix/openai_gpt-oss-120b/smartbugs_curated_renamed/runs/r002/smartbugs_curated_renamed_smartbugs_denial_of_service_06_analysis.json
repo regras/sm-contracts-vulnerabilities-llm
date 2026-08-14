@@ -1,0 +1,21 @@
+{
+  "contract_id": "smartbugs_denial_of_service_06",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "denial_of_service",
+      "line": 24,
+      "description": "The function iterates over an array and uses require(x002[x005].send(...)); a failing send will revert the whole transaction, allowing a malicious recipient to block payouts and cause a denial of service.",
+      "source": null
+    }
+  ],
+  "duration_ms": 24895,
+  "tokens_used": {
+    "prompt_tokens": 773,
+    "completion_tokens": 492,
+    "total_tokens": 1265
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @source: https://consensys.github.io/smart-contract-best-practices/known_attacks/#dos-with-unexpected-revert\n3:  * @author: ConsenSys Diligence\n4: * @vulnerable_at_lines: 24\n5:  * Modified by Bernhard Mueller\n6:  */\n7: \n8: pragma solidity 0.4.24;\n9: \n10: contract x001 {\n11:     \n12: address[] private x002;\n13: mapping (address => uint) public x004;\n14: \n15:     constructor() {\n16:         x002.push(0x79B483371E87d664cd39491b5F06250165e4b184);\n17:         x002.push(0x79B483371E87d664cd39491b5F06250165e4b185);\n18:     }\n19: \n20:     // bad\n21:     function x003() public {\n22:         for(uint x005; x005 < x002.length; x005++) { // arbitrary length iteration based on how many addresses participated\n23:         // <yes> <report> DENIAL_OF_SERVICE\n24:             require(x002[x005].send(x004[x002[x005]])); // doubly bad, now a single failure on send will hold up all funds\n25:         }\n26:     }\n27: \n28: }\n29: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

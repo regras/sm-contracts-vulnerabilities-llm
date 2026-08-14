@@ -1,0 +1,40 @@
+{
+  "contract_id": "smartbugs_arithmetic_15",
+  "dataset": "smartbugs_curated_no_comments_renamed",
+  "original_path": "dataset/arithmetic/tokensalechallenge.sol",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "lines": [
+        23
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    },
+    {
+      "type": "arithmetic",
+      "lines": [
+        25
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    },
+    {
+      "type": "arithmetic",
+      "lines": [
+        33
+      ],
+      "function": null,
+      "description": "Erro aritmetico (overflow/underflow) com impacto no estado ou valores."
+    }
+  ],
+  "num_vulnerabilities": 3,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

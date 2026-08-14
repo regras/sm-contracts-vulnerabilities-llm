@@ -1,0 +1,27 @@
+{
+  "contract_id": "smartbugs_access_control_02",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 22,
+      "description": "Decrementing the array length without ensuring it is greater than zero causes an unsigned underflow, wrapping the length to a very large value.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 26,
+      "description": "Public function x004 permits writing to any index less than the array length; after the length underflow, this enables arbitrary storage writes.",
+      "source": null
+    }
+  ],
+  "duration_ms": 5927,
+  "tokens_used": {
+    "prompt_tokens": 709,
+    "completion_tokens": 991,
+    "total_tokens": 1700
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        /*\n * @source: https://smartcontractsecurity.github.io/SWC-registry/docs/SWC-124#arbitrary-location-write-simplesol\n * @author: Suhabe Bugrara\n * @vulnerable_at_lines: 27\n */\n\n pragma solidity ^0.4.25;\n\n contract x005 {\n     uint[] private x006;\n     address private x009;\n\n     constructor() public {\n         x006 = new uint[](0);\n         x009 = msg.sender;\n     }\n\n     function () public payable {\n     }\n\n     function x003(uint x007) public {\n         x006.push(x007);\n     }\n\n     function x002() public {\n         // <yes> <report> ACCESS_CONTROL\n         require(0 <= x006.length); // this condition is always true since array lengths are unsigned\n         x006.length--; // an underflow can be caused here\n     }\n\n     function x004(uint x008, uint x007) public {\n         require(x008 < x006.length);\n         x006[x008] = x007; // write to any index less than x006.length\n     }\n\n     function x001() public {\n         require(msg.sender == x009);\n         selfdestruct(msg.sender);\n     }\n }\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

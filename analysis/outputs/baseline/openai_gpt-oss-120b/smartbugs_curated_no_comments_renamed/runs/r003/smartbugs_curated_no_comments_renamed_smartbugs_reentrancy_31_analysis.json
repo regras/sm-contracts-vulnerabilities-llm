@@ -1,0 +1,177 @@
+{
+  "contract_id": "smartbugs_reentrancy_31",
+  "dataset_id": "smartbugs_curated_no_comments_renamed",
+  "vulnerabilities": [
+    {
+      "type": "arithmetic",
+      "line": 180,
+      "description": "Addition of token amount to recipient balance (x074[x057] += x063) can overflow without checks.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 190,
+      "description": "Addition of token amount to recipient balance in x154 can overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 440,
+      "description": "State balance accumulation (x003[x041].x101[0] += x027[0]) may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 441,
+      "description": "State balance accumulation (x003[x041].x101[1] += x027[1]) may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 491,
+      "description": "Summation of multiple balances (x150) can overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 492,
+      "description": "Summation of multiple balances (x152) can overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 545,
+      "description": "Addition in balance check (x080.x092[0] + x080.x092[1]) may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 546,
+      "description": "Addition in balance check (x080.x089[0] + x080.x089[1]) may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 745,
+      "description": "Summation of channel balances (x150) can overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 746,
+      "description": "Summation of channel balances (x152) can overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 754,
+      "description": "Addition (x080.x092[0] += x080.x092[2]) may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 755,
+      "description": "Addition (x080.x092[1] += x080.x092[3]) may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 761,
+      "description": "Addition (x080.x089[0] += x080.x092[2]) may overflow.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 762,
+      "description": "Addition (x080.x089[1] += x080.x092[3]) may overflow.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 413,
+      "description": "External token transfer (x003[x041].x120[0].x153) is performed before channel state is cleared, allowing re‑entrancy.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 417,
+      "description": "External call to x145.x153 (another contract) before channel deletion enables re‑entrancy.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 518,
+      "description": "External token transfer (x003[x041].x120[0].x153) occurs after state flag is set but before function ends, allowing re‑entrancy.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 519,
+      "description": "External token transfer (x003[x041].x120[1].x153) occurs after state flag is set but before function ends, allowing re‑entrancy.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 523,
+      "description": "External call to x145.x153 (token contract) after state flag is set, possible re‑entrancy.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 524,
+      "description": "External call to x145.x153 (token contract) after state flag is set, possible re‑entrancy.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 778,
+      "description": "External token transfers (x080.x120[0].x153, x080.x120[1].x153) are executed before channel is marked closed, enabling re‑entrancy.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 779,
+      "description": "External token transfers (x080.x120[0].x153, x080.x120[1].x153) are executed before channel is marked closed, enabling re‑entrancy.",
+      "source": null
+    },
+    {
+      "type": "reentrancy",
+      "line": 246,
+      "description": "Low‑level call to external contract (receiveApproval) is made after state update, allowing re‑entrancy.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 401,
+      "description": "Channel expiration timestamp is set using now + x030, which can be manipulated by miners.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 409,
+      "description": "Channel closure relies on now > x015, allowing miner to affect timing.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 490,
+      "description": "Function x084 requires channel to be open (x104 == true) but does not protect against miner‑controlled timestamp manipulation.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 544,
+      "description": "Settlement requires x080.x136 < x162[0]; timestamps are used for ordering and can be influenced.",
+      "source": null
+    }
+  ],
+  "duration_ms": 79096,
+  "tokens_used": {
+    "prompt_tokens": 7102,
+    "completion_tokens": 12213,
+    "total_tokens": 19315
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        \n\n\n\n\n\n \n\n pragma solidity ^0.4.23;\n \n \n \n contract x019 {\n     \n\n\n\n\n\n\n\n\n     \n     uint256 public x151;\n\n     \n     \n     function x073(address x043) public constant returns (uint256 balance);\n\n     \n     \n     \n     \n     function x153(address x057, uint256 x063) public returns (bool x142);\n\n     \n     \n     \n     \n     \n     function x154(address x034, address x057, uint256 x063) public returns (bool x142);\n\n     \n     \n     \n     \n     function x068(address x053, uint256 x063) public returns (bool x142);\n\n     \n     \n     \n     function x066(address x043, address x053) public constant returns (uint256 x133);\n\n     event x020(address indexed x034, address indexed x057, uint256 x063);\n     event x001(address indexed x043, address indexed x053, uint256 x063);\n }\n\n library x012 {\n\n     \n     \n     function x131(bytes32 x036, string x050) public pure returns (address) {\n         require(x036 != 0x00);\n\n         \n         bytes memory x125 = \"\\x19Ethereum Signed Message:\\n32\";\n         bytes32 x126 = keccak256(x065.encodePacked(x125, x036));\n\n         if (bytes(x050).length != 132) {\n             return 0x0;\n         }\n         bytes32 x129;\n         bytes32 x135;\n         uint8 x165;\n         bytes memory sig = x097(x141(x050, 2, 132));\n         assembly {\n             x129 := mload(add(sig, 32))\n             x135 := mload(add(sig, 64))\n             x165 := byte(0, mload(add(sig, 96)))\n         }\n         if (x165 < 27) {\n             x165 += 27;\n         }\n         if (x165 < 27 || x165 > 28) {\n             return 0x0;\n         }\n         return ecrecover(x126, x165, x129, x135);\n     }\n\n     \n     function x105(bytes32 x036, string x050, address x025) public pure returns (bool) {\n         require(x025 != 0x0);\n\n         return x025 == x131(x036, x050);\n     }\n\n     \n     function x097(string x037) public pure returns (bytes) {\n         uint x111 = bytes(x037).length;\n         require(x111 % 2 == 0);\n\n         bytes memory x077 = bytes(new string(x111 / 2));\n         uint x109 = 0;\n         string memory x135;\n         string memory x129;\n         for (uint x098 = 0; x098 < x111; x098 += 2) {\n             x135 = x141(x037, x098, x098 + 1);\n             x129 = x141(x037, x098 + 1, x098 + 2);\n             uint x117 = x118(x135) * 16 + x118(x129);\n             x077[x109++] = x155(x117)[31];\n         }\n         return x077;\n     }\n\n     \n     function x118(string x029) public pure returns (uint) {\n         bytes memory x076 = bytes(x029);\n         \n         if ((x076[0] >= 48) && (x076[0] <= 57)) {\n             return uint(x076[0]) - 48;\n         } else if ((x076[0] >= 65) && (x076[0] <= 70)) {\n             return uint(x076[0]) - 55;\n         } else if ((x076[0] >= 97) && (x076[0] <= 102)) {\n             return uint(x076[0]) - 87;\n         } else {\n             revert();\n         }\n     }\n\n     \n     \n     function x155(uint x061) public pure returns (bytes x070) {\n         x070 = new bytes(32);\n         assembly {mstore(add(x070, 32), x061)}\n     }\n\n     \n     \n     function x144(string x042) public pure returns (bytes32) {\n         uint x111 = bytes(x042).length;\n         require(x111 > 0);\n         bytes memory x125 = \"\\x19Ethereum Signed Message:\\n\";\n         return keccak256(x065.encodePacked(x125, x156(x111), x042));\n     }\n\n     \n     function x156(uint x061) public pure returns (string x139) {\n         uint x111 = 0;\n         uint x112 = x061 + 0;\n         while (x112 != 0) {\n             x111++;\n             x112 /= 10;\n         }\n         bytes memory x070 = new bytes(x111);\n         uint x098 = x111 - 1;\n         while (x061 != 0) {\n             uint x132 = x061 % 10;\n             x061 = x061 / 10;\n             x070[x098--] = byte(48 + x132);\n         }\n         x139 = string(x070);\n     }\n\n\n     \n     \n     function x141(string x056, uint x054, uint x032) public pure returns (string) {\n         bytes memory x140 = bytes(x056);\n         require(x054 <= x032);\n         require(x054 >= 0);\n         require(x032 <= x140.length);\n\n         bytes memory x134 = new bytes(x032 - x054);\n         for (uint x098 = x054; x098 < x032; x098++) {\n             x134[x098 - x054] = x140[x098];\n         }\n         return string(x134);\n     }\n }\n contract x018 is x019 {\n\n     function x153(address x057, uint256 x063) public returns (bool x142) {\n         \n         \n         \n         \n         require(x074[msg.sender] >= x063);\n         x074[msg.sender] -= x063;\n         x074[x057] += x063;\n         emit x020(msg.sender, x057, x063);\n         return true;\n     }\n\n     function x154(address x034, address x057, uint256 x063) public returns (bool x142) {\n         \n         \n         require(x074[x034] >= x063 && x067[x034][msg.sender] >= x063);\n         x074[x057] += x063;\n         x074[x034] -= x063;\n         x067[x034][msg.sender] -= x063;\n         emit x020(x034, x057, x063);\n         return true;\n     }\n\n     function x073(address x043) public constant returns (uint256 balance) {\n         return x074[x043];\n     }\n\n     function x068(address x053, uint256 x063) public returns (bool x142) {\n         x067[msg.sender][x053] = x063;\n         emit x001(msg.sender, x053, x063);\n         return true;\n     }\n\n     function x066(address x043, address x053) public constant returns (uint256 x133) {\n       return x067[x043][x053];\n     }\n\n     mapping (address => uint256) x074;\n     mapping (address => mapping (address => uint256)) x067;\n }\n\n contract x013 is x018 {\n\n     \n\n     \n\n\n\n\n\n     string public x113;                   \n     uint8 public x087;                \n     string public x143;                 \n     string public x168 = 'H0.1';       \n\n     constructor(\n         uint256 x039,\n         string x059,\n         uint8 x031,\n         string x060\n         ) public {\n         x074[msg.sender] = x039;               \n         x151 = x039;                        \n         x113 = x059;                                   \n         x087 = x031;                            \n         x143 = x060;                               \n     }\n\n     \n     function x069(address x053, uint256 x063, bytes x033) public returns (bool x142) {\n         x067[msg.sender][x053] = x063;\n         emit x001(msg.sender, x053, x063);\n\n         \n         \n         \n         require(x053.call(bytes4(bytes32(keccak256(\"receiveApproval(address,uint256,address,bytes)\"))), msg.sender, x063, this, x033));\n         return true;\n     }\n }\n\n contract x016 {\n\n     string public constant x017 = \"Ledger x002\";\n     string public constant x022 = \"0.0.1\";\n\n     uint256 public x114 = 0;\n\n     event x007 (\n         bytes32 indexed x081,\n         address indexed x119,\n         address indexed x122,\n         uint256 x090,\n         address x145,\n         uint256 x146,\n         uint256 x015\n     );\n\n     event x006 (\n         bytes32 indexed x081,\n         uint256 x091,\n         uint256 x147\n     );\n\n     event x005 (\n         bytes32 indexed x081,\n         address indexed x130,\n         uint256 x088,\n         bool x106\n     );\n\n     event x008 (\n         bytes32 indexed x081,\n         uint256 x136,\n         uint256 x116,\n         uint256 x090,\n         uint256 x146,\n         uint256 x091,\n         uint256 x147,\n         bytes32 x167,\n         uint256 x161\n     );\n\n     event x004 (\n         bytes32 indexed x081,\n         uint256 x136,\n         uint256 x090,\n         uint256 x146,\n         uint256 x091,\n         uint256 x147\n     );\n\n     event x010 (\n         bytes32 indexed x110,\n         bytes32 indexed x166,\n         bytes x127,\n         uint256 x136,\n         address x119,\n         address x121,\n         uint256 x071,\n         uint256 x072\n     );\n\n     event x011 (\n         bytes32 indexed x110,\n         bytes32 indexed x166,\n         uint256 x163,\n         uint256 x158,\n         uint256 x159,\n         address x079,\n         uint256 x164\n     );\n\n     event x009(\n         bytes32 indexed x110,\n         bytes32 indexed x166,\n         uint256 x071,\n         uint256 x072\n     );\n\n     struct x002 {\n         \n         address[2] x120; \n         uint256[4] x092; \n         uint256[4] x089; \n         uint256[2] x101; \n         uint256 x136;\n         uint256 x083;\n         bytes32 x021;\n         uint256 x015;\n         uint256 x161; \n         bool x104; \n         bool x107;\n         uint256 x115;\n         x013 x145;\n     }\n\n     \n     struct x023 {\n         bool x102;\n         bool x103;\n         uint256 x136;\n         address x079; \n         uint256 x164; \n         \n         address x119; \n         address x121; \n         address x122; \n         uint256[2] x092;\n         uint256[2] x089;\n         uint256[2] x075;\n         x013 x145;\n     }\n\n     mapping(bytes32 => x023) public x170;\n     mapping(bytes32 => x002) public x003;\n\n     function x085(\n         bytes32 x041,\n         address x046,\n         uint256 x030,\n         address x058,\n         uint256[2] x027 \n     )\n         public\n         payable\n     {\n         require(x003[x041].x120[0] == address(0), \"x002 has already been created.\");\n         require(x046 != 0x0, \"No x122 address provided to LC creation\");\n         require(x027[0] >= 0 && x027[1] >= 0, \"Balances cannot be negative\");\n         \n         \n         \n         \n         x003[x041].x120[0] = msg.sender;\n         x003[x041].x120[1] = x046;\n\n         if(x027[0] != 0) {\n             require(msg.value == x027[0], \"Eth balance does not match sent value\");\n             x003[x041].x092[0] = msg.value;\n         }\n         if(x027[1] != 0) {\n             x003[x041].x145 = x013(x058);\n             require(x003[x041].x145.x154(msg.sender, this, x027[1]),\"CreateChannel: x145 x153 failure\");\n             x003[x041].x089[0] = x027[1];\n         }\n\n         x003[x041].x136 = 0;\n         x003[x041].x083 = x030;\n         \n         \n         x003[x041].x015 = now + x030;\n         x003[x041].x101 = x027;\n\n         emit x007(x041, msg.sender, x046, x027[0], x058, x027[1], x003[x041].x015);\n     }\n\n     function x014(bytes32 x041) public {\n         require(msg.sender == x003[x041].x120[0] && x003[x041].x104 == false);\n         require(now > x003[x041].x015);\n\n         if(x003[x041].x101[0] != 0) {\n             \n             x003[x041].x120[0].x153(x003[x041].x092[0]);\n         }\n         if(x003[x041].x101[1] != 0) {\n             \n             require(x003[x041].x145.x153(x003[x041].x120[0], x003[x041].x089[0]),\"CreateChannel: x145 x153 failure\");\n         }\n\n         emit x004(x041, 0, x003[x041].x092[0], x003[x041].x089[0], 0, 0);\n\n         \n         delete x003[x041];\n     }\n\n     function x108(bytes32 x041, uint256[2] x027) public payable {\n         \n         require(x003[x041].x104 == false);\n         require(msg.sender == x003[x041].x120[1]);\n\n         if(x027[0] != 0) {\n             require(msg.value == x027[0], \"state balance does not match sent value\");\n             x003[x041].x092[1] = msg.value;\n         }\n         if(x027[1] != 0) {\n             require(x003[x041].x145.x154(msg.sender, this, x027[1]),\"x108: x145 x153 failure\");\n             x003[x041].x089[1] = x027[1];\n         }\n\n         x003[x041].x101[0]+=x027[0];\n         x003[x041].x101[1]+=x027[1];\n         \n         x003[x041].x104 = true;\n         x114++;\n\n         emit x006(x041, x027[0], x027[1]);\n     }\n\n\n     \n     \n     function x088(bytes32 x041, address x130, uint256 x026, bool x106) public payable {\n         require(x003[x041].x104 == true, \"Tried adding funds to a closed x080\");\n         require(x130 == x003[x041].x120[0] || x130 == x003[x041].x120[1]);\n\n         \n\n         if (x003[x041].x120[0] == x130) {\n             if(x106) {\n                 require(x003[x041].x145.x154(msg.sender, this, x026),\"x088: x145 x153 failure\");\n                 x003[x041].x089[2] += x026;\n             } else {\n                 require(msg.value == x026, \"state balance does not match sent value\");\n                 x003[x041].x092[2] += msg.value;\n             }\n         }\n\n         if (x003[x041].x120[1] == x130) {\n             if(x106) {\n                 require(x003[x041].x145.x154(msg.sender, this, x026),\"x088: x145 x153 failure\");\n                 x003[x041].x089[3] += x026;\n             } else {\n                 require(msg.value == x026, \"state balance does not match sent value\");\n                 x003[x041].x092[3] += msg.value;\n             }\n         }\n\n         emit x005(x041, x130, x026, x106);\n     }\n\n     \n     function x084(\n         bytes32 x041,\n         uint256 x049,\n         uint256[4] x027, \n         string x051,\n         string x052\n     )\n         public\n     {\n         \n         \n         require(x003[x041].x104 == true);\n         uint256 x150 = x003[x041].x101[0] + x003[x041].x092[2] + x003[x041].x092[3];\n         uint256 x152 = x003[x041].x101[1] + x003[x041].x089[2] + x003[x041].x089[3];\n         require(x150 == x027[0] + x027[1]);\n         require(x152 == x027[2] + x027[3]);\n\n         bytes32 x055 = keccak256(\n             x065.encodePacked(\n                 x041,\n                 true,\n                 x049,\n                 uint256(0),\n                 bytes32(0x0),\n                 x003[x041].x120[0],\n                 x003[x041].x120[1],\n                 x027[0],\n                 x027[1],\n                 x027[2],\n                 x027[3]\n             )\n         );\n\n         require(x003[x041].x120[0] == x012.x131(x055, x051));\n         require(x003[x041].x120[1] == x012.x131(x055, x052));\n\n         x003[x041].x104 = false;\n\n         if(x027[0] != 0 || x027[1] != 0) {\n             x003[x041].x120[0].x153(x027[0]);\n             x003[x041].x120[1].x153(x027[1]);\n         }\n\n         if(x027[2] != 0 || x027[3] != 0) {\n             require(x003[x041].x145.x153(x003[x041].x120[0], x027[2]),\"happyCloseChannel: x145 x153 failure\");\n             require(x003[x041].x145.x153(x003[x041].x120[1], x027[3]),\"happyCloseChannel: x145 x153 failure\");\n         }\n\n         x114--;\n\n         emit x004(x041, x049, x027[0], x027[1], x027[2], x027[3]);\n     }\n\n     \n\n     function x160(\n         bytes32 x041,\n         uint256[6] x162, \n         bytes32 x024,\n         string x051,\n         string x052\n     )\n         public\n     {\n         x002 storage x080 = x003[x041];\n         require(x080.x104);\n         require(x080.x136 < x162[0]); \n         require(x080.x092[0] + x080.x092[1] >= x162[2] + x162[3]);\n         require(x080.x089[0] + x080.x089[1] >= x162[4] + x162[5]);\n\n         if(x080.x107 == true) {\n             require(x080.x161 > now);\n         }\n\n         bytes32 x055 = keccak256(\n             x065.encodePacked(\n                 x041,\n                 false,\n                 x162[0],\n                 x162[1],\n                 x024,\n                 x080.x120[0],\n                 x080.x120[1],\n                 x162[2],\n                 x162[3],\n                 x162[4],\n                 x162[5]\n             )\n         );\n\n         require(x080.x120[0] == x012.x131(x055, x051));\n         require(x080.x120[1] == x012.x131(x055, x052));\n\n         \n         x080.x136 = x162[0];\n         x080.x115 = x162[1];\n         x080.x092[0] = x162[2];\n         x080.x092[1] = x162[3];\n         x080.x089[0] = x162[4];\n         x080.x089[1] = x162[5];\n         x080.x021 = x024;\n         x080.x107 = true;\n         x080.x161 = now + x080.x083;\n\n         \n\n         emit x008 (\n             x041,\n             x162[0],\n             x162[1],\n             x162[2],\n             x162[3],\n             x162[4],\n             x162[5],\n             x024,\n             x080.x161\n         );\n     }\n\n     \n     function x100(\n         bytes32 x041,\n         bytes32 x064,\n         bytes x047,\n         address x044,\n         address x045,\n         uint256[2] x028,\n         uint256[4] x027, \n         string x138\n     )\n         public\n     {\n         require(x003[x041].x104, \"LC is closed.\");\n         \n         require(!x170[x064].x102, \"VC is closed.\");\n         \n         require(x003[x041].x161 < now, \"LC timeout not over.\");\n         \n         require(x170[x064].x164 == 0);\n         \n         bytes32 x038 = keccak256(\n             x065.encodePacked(x064, uint256(0), x044, x045, x028[0], x028[1], x027[0], x027[1], x027[2], x027[3])\n         );\n\n         \n         require(x044 == x012.x131(x038, x138));\n\n         \n         require(x040(x038, x047, x003[x041].x021) == true);\n\n         x170[x064].x119 = x044; \n         x170[x064].x121 = x045; \n         x170[x064].x136 = uint256(0);\n         x170[x064].x092[0] = x027[0];\n         x170[x064].x092[1] = x027[1];\n         x170[x064].x089[0] = x027[2];\n         x170[x064].x089[1] = x027[3];\n         x170[x064].x075 = x028;\n         x170[x064].x164 = now + x003[x041].x083;\n         x170[x064].x103 = true;\n\n         emit x010(x041, x064, x047, uint256(0), x044, x045, x027[0], x027[1]);\n     }\n\n     \n     \n     \n     function x137(\n         bytes32 x041,\n         bytes32 x064,\n         uint256 x163,\n         address x044,\n         address x045,\n         uint256[4] x157, \n         string x138\n     )\n         public\n     {\n         require(x003[x041].x104, \"LC is closed.\");\n         \n         require(!x170[x064].x102, \"VC is closed.\");\n         require(x170[x064].x136 < x163, \"VC x136 is higher than update x136.\");\n         require(\n             x170[x064].x092[1] < x157[1] && x170[x064].x089[1] < x157[3],\n             \"State updates may only increase x130 balance.\"\n         );\n         require(\n             x170[x064].x075[0] == x157[0] + x157[1] &&\n             x170[x064].x075[1] == x157[2] + x157[3],\n             \"Incorrect x074 for bonded amount\");\n         \n         \n         \n         \n         require(x003[x041].x161 < now); \n\n         bytes32 x062 = keccak256(\n             x065.encodePacked(\n                 x064,\n                 x163,\n                 x044,\n                 x045,\n                 x170[x064].x075[0],\n                 x170[x064].x075[1],\n                 x157[0],\n                 x157[1],\n                 x157[2],\n                 x157[3]\n             )\n         );\n\n         \n         require(x170[x064].x119 == x012.x131(x062, x138));\n\n         \n         \n         x170[x064].x079 = msg.sender;\n         x170[x064].x136 = x163;\n\n         \n         x170[x064].x092[0] = x157[0];\n         x170[x064].x092[1] = x157[1];\n         x170[x064].x089[0] = x157[2];\n         x170[x064].x089[1] = x157[3];\n\n         x170[x064].x164 = now + x003[x041].x083;\n\n         emit x011(x041, x064, x163, x157[0], x157[1], msg.sender, x170[x064].x164);\n     }\n\n     function x082(bytes32 x041, bytes32 x064) public {\n         \n         require(x003[x041].x104, \"LC is closed.\");\n         require(x170[x064].x103, \"VC is not in settlement state.\");\n         require(x170[x064].x164 < now, \"Update vc timeout has not elapsed.\");\n         require(!x170[x064].x102, \"VC is already closed\");\n         \n         x003[x041].x115--;\n         \n         x170[x064].x102 = true;\n         \n         \n         if(x170[x064].x119 == x003[x041].x120[0]) {\n             x003[x041].x092[0] += x170[x064].x092[0];\n             x003[x041].x092[1] += x170[x064].x092[1];\n\n             x003[x041].x089[0] += x170[x064].x089[0];\n             x003[x041].x089[1] += x170[x064].x089[1];\n         } else if (x170[x064].x121 == x003[x041].x120[0]) {\n             x003[x041].x092[0] += x170[x064].x092[1];\n             x003[x041].x092[1] += x170[x064].x092[0];\n\n             x003[x041].x089[0] += x170[x064].x089[1];\n             x003[x041].x089[1] += x170[x064].x089[0];\n         }\n\n         emit x009(x041, x064, x170[x064].x089[0], x170[x064].x089[1]);\n     }\n\n\n     \n     function x078(bytes32 x041) public {\n         x002 storage x080 = x003[x041];\n\n         \n         require(x080.x104, \"x002 is not open\");\n         require(x080.x107 == true);\n         require(x080.x115 == 0);\n         require(x080.x161 < now, \"LC timeout over.\");\n\n         \n         uint256 x150 = x080.x101[0] + x080.x092[2] + x080.x092[3];\n         uint256 x152 = x080.x101[1] + x080.x089[2] + x080.x089[3];\n\n         uint256 x123 = x080.x092[0] + x080.x092[1];\n         uint256 x124 = x080.x089[0] + x080.x089[1];\n\n         if(x123 < x150) {\n             x080.x092[0]+=x080.x092[2];\n             x080.x092[1]+=x080.x092[3];\n         } else {\n             require(x123 == x150);\n         }\n\n         if(x124 < x152) {\n             x080.x089[0]+=x080.x089[2];\n             x080.x089[1]+=x080.x089[3];\n         } else {\n             require(x124 == x152);\n         }\n\n         \n         uint256 x093 = x080.x092[0];\n         uint256 x094 = x080.x092[1];\n         uint256 x148 = x080.x089[0];\n         uint256 x149 = x080.x089[1];\n\n         x080.x092[0] = 0;\n         x080.x092[1] = 0;\n         x080.x089[0] = 0;\n         x080.x089[1] = 0;\n\n         if(x093 != 0 || x094 != 0) {\n             x080.x120[0].x153(x093);\n             x080.x120[1].x153(x094);\n         }\n\n         if(x148 != 0 || x149 != 0) {\n             require(\n                 x080.x145.x153(x080.x120[0], x148),\n                 \"x078: x145 x153 failure\"\n             );\n             require(\n                 x080.x145.x153(x080.x120[1], x149),\n                 \"x078: x145 x153 failure\"\n             );\n         }\n\n         x080.x104 = false;\n         x114--;\n\n         emit x004(x041, x080.x136, x093, x094, x148, x149);\n     }\n\n     function x040(bytes32 x035, bytes x047, bytes32 x048) internal pure returns (bool) {\n         bytes32 x086 = x035;\n         bytes32 x128;\n\n         for (uint256 x098 = 64; x098 <= x047.length; x098 += 32) {\n             assembly { x128 := mload(add(x047, x098)) }\n\n             if (x086 < x128) {\n                 x086 = keccak256(x065.encodePacked(x086, x128));\n             } else {\n                 x086 = keccak256(x065.encodePacked(x128, x086));\n             }\n         }\n\n         return x086 == x048;\n     }\n\n     \n     function x095(bytes32 x099) public view returns (\n         address[2],\n         uint256[4],\n         uint256[4],\n         uint256[2],\n         uint256,\n         uint256,\n         bytes32,\n         uint256,\n         uint256,\n         bool,\n         bool,\n         uint256\n     ) {\n         x002 memory x080 = x003[x099];\n         return (\n             x080.x120,\n             x080.x092,\n             x080.x089,\n             x080.x101,\n             x080.x136,\n             x080.x083,\n             x080.x021,\n             x080.x015,\n             x080.x161,\n             x080.x104,\n             x080.x107,\n             x080.x115\n         );\n     }\n\n     function x096(bytes32 x099) public view returns(\n         bool,\n         bool,\n         uint256,\n         address,\n         uint256,\n         address,\n         address,\n         address,\n         uint256[2],\n         uint256[2],\n         uint256[2]\n     ) {\n         x023 memory x169 = x170[x099];\n         return(\n             x169.x102,\n             x169.x103,\n             x169.x136,\n             x169.x079,\n             x169.x164,\n             x169.x119,\n             x169.x121,\n             x169.x122,\n             x169.x092,\n             x169.x089,\n             x169.x075\n         );\n     }\n }\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

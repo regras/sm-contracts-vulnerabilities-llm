@@ -1,0 +1,44 @@
+{
+  "contract_id": "smartbugs_bad_randomness_07",
+  "dataset": "smartbugs_curated",
+  "original_path": "dataset/bad_randomness/random_number_generator.sol",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "lines": [
+        12
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    },
+    {
+      "type": "bad_randomness",
+      "lines": [
+        18
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    },
+    {
+      "type": "bad_randomness",
+      "lines": [
+        20
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    },
+    {
+      "type": "bad_randomness",
+      "lines": [
+        22
+      ],
+      "function": null,
+      "description": "Uso de fonte previsivel de aleatoriedade em logica sensivel."
+    }
+  ],
+  "num_vulnerabilities": 4,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  }
+}

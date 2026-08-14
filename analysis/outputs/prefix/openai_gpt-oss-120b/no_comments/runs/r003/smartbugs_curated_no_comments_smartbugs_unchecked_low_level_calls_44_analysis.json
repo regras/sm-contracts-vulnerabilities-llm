@@ -1,0 +1,33 @@
+{
+  "contract_id": "smartbugs_unchecked_low_level_calls_44",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 19,
+      "description": "The onlyOwner modifier does not revert on unauthorized callers; it silently skips the function body, allowing non‑owners to call protected functions without a failure.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 30,
+      "description": "Low‑level call is used without checking its return value, so failures are ignored and may lead to lost ether or unexpected state.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 82,
+      "description": "Addition to totalToDistribute (and similarly acc += amount at line 80) is performed without overflow checks, allowing uint256 overflow.",
+      "source": null
+    }
+  ],
+  "duration_ms": 10805,
+  "tokens_used": {
+    "prompt_tokens": 1342,
+    "completion_tokens": 1651,
+    "total_tokens": 2993
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: pragma solidity ^0.4.11; \n8: \n9: contract Owned {\n10:     function Owned() {\n11:         owner = msg.sender;\n12:     }\n13: \n14:     address public owner;\n15: \n16:     \n17:     \n18:     \n19:     modifier onlyOwner { if (msg.sender == owner) _; }\n20: \n21:     function changeOwner(address _newOwner) onlyOwner {\n22:         owner = _newOwner;\n23:     }\n24: \n25:     \n26:     \n27:     \n28:     function execute(address _dst, uint _value, bytes _data) onlyOwner {\n29:         \n30:         _dst.call.value(_value)(_data);\n31:     }\n32: }\n33: \n34: contract Token {\n35:     function transfer(address, uint) returns(bool);\n36:     function balanceOf(address) constant returns (uint);\n37: }\n38: \n39: contract TokenSender is Owned {\n40:     Token public token; \n41:     uint public totalToDistribute;\n42: \n43:     uint public next;\n44: \n45: \n46:     struct Transfer {\n47:         address addr;\n48:         uint amount;\n49:     }\n50: \n51:     Transfer[] public transfers;\n52: \n53:     function TokenSender(address _token) {\n54:         token = Token(_token);\n55:     }\n56: \n57:     \n58:     uint constant D160 = 0x0010000000000000000000000000000000000000000;\n59: \n60:     \n61:     \n62:     \n63:     \n64:     \n65:     \n66:     function fill(uint[] data) onlyOwner {\n67: \n68:         \n69:         if (next>0) throw;\n70: \n71:         uint acc;\n72:         uint offset = transfers.length;\n73:         transfers.length = transfers.length + data.length;\n74:         for (uint i = 0; i < data.length; i++ ) {\n75:             address addr = address( data[i] & (D160-1) );\n76:             uint amount = data[i] / D160;\n77: \n78:             transfers[offset + i].addr = addr;\n79:             transfers[offset + i].amount = amount;\n80:             acc += amount;\n81:         }\n82:         totalToDistribute += acc;\n83:     }\n84:     \n85:     \n86:     \n87:     function run() onlyOwner {\n88:         if (transfers.length == 0) return;\n89: \n90:         \n91:         uint mNext = next;\n92: \n93:         \n94:         next = transfers.length;\n95: \n96:         if ((mNext == 0 ) && ( token.balanceOf(this) != totalToDistribute)) throw;\n97: \n98:         while ((mNext<transfers.length) && ( gas() > 150000 )) {\n99:             uint amount = transfers[mNext].amount;\n100:             address addr = transfers[mNext].addr;\n101:             if (amount > 0) {\n102:                 if (!token.transfer(addr, transfers[mNext].amount)) throw;\n103:             }\n104:             mNext ++;\n105:         }\n106: \n107:         \n108:         next = mNext;\n109:     }\n110: \n111: \n112:     \n113:     \n114:     \n115: \n116:     function hasTerminated() constant returns (bool) {\n117:         if (transfers.length == 0) return false;\n118:         if (next < transfers.length) return false;\n119:         return true;\n120:     }\n121: \n122:     function nTransfers() constant returns (uint) {\n123:         return transfers.length;\n124:     }\n125: \n126:     function gas() internal constant returns (uint _gas) {\n127:         assembly {\n128:             _gas:= gas\n129:         }\n130:     }\n131: \n132: }\n133: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

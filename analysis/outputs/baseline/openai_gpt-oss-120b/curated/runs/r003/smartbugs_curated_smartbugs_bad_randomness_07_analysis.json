@@ -1,0 +1,57 @@
+{
+  "contract_id": "smartbugs_bad_randomness_07",
+  "dataset_id": "smartbugs_curated",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "line": 12,
+      "description": "Uses block.timestamp as a source of randomness, which is predictable by miners.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 16,
+      "description": "Divides by `max` without checking for zero, causing a potential division‑by‑zero exception.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 18,
+      "description": "Combines `block.number` and `salt` (derived from block.timestamp) to generate randomness, both manipulable by miners.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 18,
+      "description": "Divides by `(salt % 5)`, which can be zero, leading to a division‑by‑zero revert.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 20,
+      "description": "Uses `block.number` and `salt` to compute `seed`, relying on predictable blockchain data for randomness.",
+      "source": null
+    },
+    {
+      "type": "bad_randomness",
+      "line": 22,
+      "description": "Calls `blockhash` with a user‑controlled seed; `blockhash` is only available for recent blocks and is predictable.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 24,
+      "description": "Performs division by `x` and modulo `max` without ensuring they are non‑zero, which can cause division‑by‑zero errors.",
+      "source": null
+    }
+  ],
+  "duration_ms": 10198,
+  "tokens_used": {
+    "prompt_tokens": 720,
+    "completion_tokens": 1647,
+    "total_tokens": 2367
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        /*\n * @source: https://github.com/SmartContractSecurity/SWC-registry/blob/master/test_cases/weak_randomness/random_number_generator.sol\n * @author: -\n * @vulnerable_at_lines: 12,18,20,22\n */\n\npragma solidity ^0.4.25;\n\n// Based on TheRun contract deployed at 0xcac337492149bDB66b088bf5914beDfBf78cCC18.\ncontract RandomNumberGenerator {\n  // <yes> <report> BAD_RANDOMNESS\n  uint256 private salt =  block.timestamp;\n\n  function random(uint max) view private returns (uint256 result) {\n    // Get the best seed for randomness\n    uint256 x = salt * 100 / max;\n    // <yes> <report> BAD_RANDOMNESS\n    uint256 y = salt * block.number / (salt % 5);\n    // <yes> <report> BAD_RANDOMNESS\n    uint256 seed = block.number / 3 + (salt % 300) + y;\n    // <yes> <report> BAD_RANDOMNESS\n    uint256 h = uint256(blockhash(seed));\n    // Random number between 1 and max\n    return uint256((h / x)) % max + 1;\n  }\n}\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

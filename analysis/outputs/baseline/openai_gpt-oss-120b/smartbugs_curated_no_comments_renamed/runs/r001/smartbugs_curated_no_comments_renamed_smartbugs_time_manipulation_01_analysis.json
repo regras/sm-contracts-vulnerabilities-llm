@@ -1,0 +1,27 @@
+{
+  "contract_id": "smartbugs_time_manipulation_01",
+  "dataset_id": "smartbugs_curated_no_comments_renamed",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "line": 30,
+      "description": "Uses block.timestamp hashed to generate a pseudo‑random number, which is predictable and can be manipulated.",
+      "source": null
+    },
+    {
+      "type": "time_manipulation",
+      "line": 30,
+      "description": "Relies on block.timestamp for critical logic (randomness), allowing miners to influence the outcome.",
+      "source": null
+    }
+  ],
+  "duration_ms": 14650,
+  "tokens_used": {
+    "prompt_tokens": 602,
+    "completion_tokens": 1794,
+    "total_tokens": 2396
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (lines are NOT numbered - report lines as you identify them):\n\n        ```text\n        \n\n\n\n\n\n\n pragma solidity ^0.4.15;\n\n\n\ncontract x001 {\n\n    \n    uint constant x003 = 10;\n\n    \n    uint constant x002 = 1;\n\n    \n    address public x004;\n\n    \n    uint public x006;\n\n    \n    function x001() {\n        x004 = msg.sender;\n    }\n\n    \n    \n    function x005() payable {\n\n        \n        assert(msg.value == x003);\n\n        \n        x006 += msg.value;\n\n        \n        \n        var x007 = uint(sha3(block.timestamp)) % 2;\n\n        \n        if (x007 == 0) {\n\n            \n            x004.transfer(x002);\n\n            \n            msg.sender.transfer(x006 - x002);\n\n            \n            x006 = 0;\n        }\n    }\n\n}\n\n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

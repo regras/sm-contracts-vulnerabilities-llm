@@ -1,0 +1,75 @@
+{
+  "contract_id": "smartbugs_bad_randomness_05",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "bad_randomness",
+      "line": 127,
+      "description": "Uses blockhash and block number to generate a random number, which can be predicted or manipulated by miners.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 60,
+      "description": "Calls msg.sender.send(msg.value) without checking the returned bool, ignoring possible failure.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 74,
+      "description": "Calls msg.sender.send(msg.value - 1 ether) without checking the return value.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 102,
+      "description": "Calls x042.x015.send(x037) without checking the return value, allowing payment failure.",
+      "source": null
+    },
+    {
+      "type": "unchecked_low_level_calls",
+      "line": 119,
+      "description": "Calls x035.send(x020) without checking the return value.",
+      "source": null
+    },
+    {
+      "type": "access_control",
+      "line": 37,
+      "description": "Modifier x034 lacks a function body placeholder and does not enforce access control, making privileged functions callable by anyone.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 128,
+      "description": "Multiplication x002 * 100 can overflow uint256, leading to incorrect random number calculation.",
+      "source": null
+    },
+    {
+      "type": "arithmetic",
+      "line": 150,
+      "description": "Function x006 allows setting x018 to an arbitrary value without proper bounds check, enabling underflow in later calculations (e.g., 100 - x018).",
+      "source": null
+    },
+    {
+      "type": "denial_of_service",
+      "line": 102,
+      "description": "Payment to x042.x015 uses .send without handling failure; if the recipient's fallback consumes >2300 gas, the payment fails and funds may become locked.",
+      "source": null
+    },
+    {
+      "type": "other",
+      "line": 95,
+      "description": "Creates a memory copy of a struct entry (x042) and updates its fields; changes are not persisted to storage, so payment status is never recorded.",
+      "source": null
+    }
+  ],
+  "duration_ms": 48511,
+  "tokens_used": {
+    "prompt_tokens": 2284,
+    "completion_tokens": 2713,
+    "total_tokens": 4997
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @article: https://blog.positive.com/predicting-random-numbers-in-ethereum-smart-contracts-e5358c6b8620\n3:  * @source: https://etherscan.io/address/0xF767fCA8e65d03fE16D4e38810f5E5376c3372A8#code\n4:  * @vulnerable_at_lines: 127,128,129,130,132\n5:  * @author: -\n6:  */\n7: \n8:  //added pragma version\n9: pragma solidity ^0.4.0;\n10: \n11:  contract x003 {\n12: //##########################################################\n13: //#### x003: A doubler with random x037 order ####\n14: //#### Deposit 1 ETHER to participate                   ####\n15: //##########################################################\n16: //COPYRIGHT 2016 KATATSUKI ALL RIGHTS RESERVED\n17: //No part of this source code may be reproduced, distributed,\n18: //modified or transmitted in any form or by any means without\n19: //the prior written permission of the creator.\n20: \n21:     address private x035;\n22: \n23:     //Stored variables\n24:     uint private balance = 0;\n25:     uint private x018 = 5;\n26:     uint private x030 = 125;\n27: \n28:     mapping (address => x004) private x047;\n29:     x001[] private x014;\n30:     uint[] private x044;\n31: \n32:     //Set x035 on contract creation\n33:     function x003() {\n34:         x035 = msg.sender;\n35:     }\n36: \n37:     modifier x034 { if (msg.sender == x035) x005; }\n38: \n39:     struct x004 {\n40:         address x022;\n41:         uint x013;\n42:         uint x039;\n43:     }\n44: \n45:     struct x001 {\n46:         address x015;\n47:         uint x012;\n48:         uint x037;\n49:         bool x036;\n50:     }\n51: \n52:     //Fallback function\n53:     function() {\n54:         x025();\n55:     }\n56: \n57:     function x025() private{\n58: \n59:         if (msg.value < 1 ether) {\n60:              msg.sender.send(msg.value);\n61:             return;\n62:         }\n63: \n64:         x026();\n65:     }\n66: \n67:     function x026() private {\n68: \n69:         //Limit x013 to 1ETH\n70:         uint x011 = 1 ether;\n71: \n72:         if (msg.value > 1 ether) {\n73: \n74:         \tmsg.sender.send(msg.value - 1 ether);\n75:         \tx011 = 1 ether;\n76:         }\n77: \n78:         //Add new x047 to the x047 array\n79:         if (x047[msg.sender].x022 == address(0))\n80:         {\n81:             x047[msg.sender].x022 = msg.sender;\n82:             x047[msg.sender].x013 = 0;\n83:             x047[msg.sender].x039 = 0;\n84:         }\n85: \n86:         //Add new entry to the x014 array\n87:         x014.push(x001(msg.sender, x011, (x011 * (x030) / 100), false));\n88:         x047[msg.sender].x013++;\n89:         x044.push(x014.length -1);\n90: \n91:         //Collect x020 and update contract balance\n92:         balance += (x011 * (100 - x018)) / 100;\n93: \n94:         uint x023 = x044.length > 1 ? x040(x044.length) : 0;\n95:         x001 x042 = x014[x044[x023]];\n96: \n97:         //Pay pending x014 if the new balance allows for it\n98:         if (balance > x042.x037) {\n99: \n100:             uint x037 = x042.x037;\n101: \n102:             x042.x015.send(x037);\n103:             x042.x036 = true;\n104:             x047[x042.x015].x039++;\n105: \n106:             balance -= x037;\n107: \n108:             if (x023 < x044.length - 1)\n109:                 x044[x023] = x044[x044.length - 1];\n110: \n111:             x044.length--;\n112: \n113:         }\n114: \n115:         //Collect money from x020 and possible leftovers from errors (actual balance untouched)\n116:         uint x020 = this.balance - balance;\n117:         if (x020 > 0)\n118:         {\n119:                 x035.send(x020);\n120:         }\n121: \n122:     }\n123: \n124:     //Generate random number between 0 & x028\n125:     uint256 constant private x002 =  1157920892373161954235709850086879078532699846656405640394575840079131296399;\n126:     // <yes> <report> BAD_RANDOMNESS\n127:     function x040(uint x028) constant private returns (uint256 x041){\n128:         uint256 x017 = x002 * 100 / x028;\n129:         uint256 x027 = block.number - 1;\n130:         uint256 x021 = uint256(block.blockhash(x027));\n131: \n132:         return uint256((uint256(x021) / x017)) % x028;\n133:     }\n134: \n135: \n136:     //Contract management\n137:     function x008(address x033) x034 {\n138:         x035 = x033;\n139:     }\n140: \n141:     function x007(uint x029) x034 {\n142:         if (x029 < 110 || x029 > 150) throw;\n143: \n144:         x030 = x029;\n145:     }\n146: \n147:     function x006(uint x032) x034 {\n148:         if (x018 > 5)\n149:             throw;\n150:         x018 = x032;\n151:     }\n152: \n153: \n154:     //JSON functions\n155:     function x031() constant returns (uint x017, string x024) {\n156:         x017 = x030;\n157:         x024 = 'The current x030 applied to all x013. Min 110%, x028 150%.';\n158:     }\n159: \n160:     function x010() constant returns (uint x019, string x024) {\n161:         x019 = x018;\n162:         x024 = 'The x018 percentage applied to all x013. It can change to speed x038 (x028 5%).';\n163:     }\n164: \n165:     function x043() constant returns (uint x009, string x024) {\n166:         x009 = x014.length;\n167:         x024 = 'The number of x013.';\n168:     }\n169: \n170:     function x046(address x045) constant returns (uint x013, uint x038, string x024)\n171:     {\n172:         if (x047[x045].x022 != address(0x0))\n173:         {\n174:             x013 = x047[x045].x013;\n175:             x038 = x047[x045].x039;\n176:             x024 = 'Users stats: total x013, x038 received.';\n177:         }\n178:     }\n179: \n180:     function x016(uint x023) constant returns (address x045, uint x037, bool x036, string x024)\n181:     {\n182:         if (x023 < x014.length) {\n183:             x045 = x014[x023].x015;\n184:             x037 = x014[x023].x037 / 1 finney;\n185:             x036 = x014[x023].x036;\n186:             x024 = 'x001 x024: x045 address, expected x037 in Finneys, x037 status.';\n187:         }\n188:     }\n189: \n190: \n191: }\n192: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

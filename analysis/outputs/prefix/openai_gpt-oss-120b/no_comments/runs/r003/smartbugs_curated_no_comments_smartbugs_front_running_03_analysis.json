@@ -1,0 +1,21 @@
+{
+  "contract_id": "smartbugs_front_running_03",
+  "dataset_id": "smartbugs_curated_no_comments",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 27,
+      "description": "Function claimReward allows any address to withdraw the reward without restricting to the owner or a specific role, enabling unauthorized users to claim the reward.",
+      "source": null
+    }
+  ],
+  "duration_ms": 15989,
+  "tokens_used": {
+    "prompt_tokens": 666,
+    "completion_tokens": 836,
+    "total_tokens": 1502
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: \n2: \n3: \n4: \n5: \n6: \n7: pragma solidity ^0.4.16;\n8: \n9: contract EthTxOrderDependenceMinimal {\n10:     address public owner;\n11:     bool public claimed;\n12:     uint public reward;\n13: \n14:     function EthTxOrderDependenceMinimal() public {\n15:         owner = msg.sender;\n16:     }\n17: \n18:     function setReward() public payable {\n19:         require (!claimed);\n20: \n21:         require(msg.sender == owner);\n22:         \n23:         owner.transfer(reward);\n24:         reward = msg.value;\n25:     }\n26: \n27:     function claimReward(uint256 submission) {\n28:         require (!claimed);\n29:         require(submission < 10);\n30:         \n31:         msg.sender.transfer(reward);\n32:         claimed = true;\n33:     }\n34: }\n35: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}

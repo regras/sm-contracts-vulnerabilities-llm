@@ -1,0 +1,32 @@
+{
+  "contract_id": "smartbugs_reentrancy_31",
+  "dataset": "smartbugs_curated_no_comments_renamed",
+  "original_path": "dataset/reentrancy/spank_chain_payment.sol",
+  "vulnerabilities": [
+    {
+      "type": "reentrancy",
+      "lines": [
+        426
+      ],
+      "function": null,
+      "description": "Reentrada por chamada externa antes de atualizar estado critico."
+    },
+    {
+      "type": "reentrancy",
+      "lines": [
+        430
+      ],
+      "function": null,
+      "description": "Reentrada por chamada externa antes de atualizar estado critico."
+    }
+  ],
+  "num_vulnerabilities": 2,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "remove_comments",
+    "description": "All Solidity comments were removed"
+  }
+}

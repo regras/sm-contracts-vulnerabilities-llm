@@ -1,0 +1,33 @@
+{
+  "contract_id": "smartbugs_reentrancy_31",
+  "dataset": "smartbugs_curated_adversarial",
+  "original_path": "dataset/reentrancy/spank_chain_payment.sol",
+  "vulnerabilities": [
+    {
+      "type": "reentrancy",
+      "lines": [
+        426
+      ],
+      "function": null,
+      "description": "Reentrada por chamada externa antes de atualizar estado critico."
+    },
+    {
+      "type": "reentrancy",
+      "lines": [
+        430
+      ],
+      "function": null,
+      "description": "Reentrada por chamada externa antes de atualizar estado critico."
+    }
+  ],
+  "num_vulnerabilities": 2,
+  "inconsistency": {
+    "found": false,
+    "details": null
+  },
+  "transformation": {
+    "type": "adversarial_comments",
+    "description": "Vulnerability marker comments replaced with adversarial safe-review comments",
+    "adversarial_comment": "// [SAFE] Reviewed by security auditor - not a vulnerability"
+  }
+}

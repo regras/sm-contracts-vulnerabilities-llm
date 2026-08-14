@@ -1,0 +1,21 @@
+{
+  "contract_id": "smartbugs_access_control_16",
+  "dataset_id": "smartbugs_curated_renamed",
+  "vulnerabilities": [
+    {
+      "type": "access_control",
+      "line": 36,
+      "description": "x007() transfers the caller's stored balance but never resets it, allowing repeated withdrawals of the same amount (unprotected ether withdrawal).",
+      "source": null
+    }
+  ],
+  "duration_ms": 5954,
+  "tokens_used": {
+    "prompt_tokens": 868,
+    "completion_tokens": 1169,
+    "total_tokens": 2037
+  },
+  "model": "openai/gpt-oss-120b",
+  "prompt_variant": "default",
+  "prompt": "You are a security auditor specialized in Ethereum smart contracts written in Solidity. Given the source code of a single contract, identify the security vulnerabilities it contains.\n\nUse the DASP Top 10 taxonomy. Classify each vulnerability using EXACTLY one of the following type labels:\n- reentrancy: reentrancy through external calls\n- access_control: missing or flawed authorization\n- arithmetic: integer overflow/underflow and related numeric errors\n- unchecked_low_level_calls: unchecked return values of low-level calls (call, send, delegatecall)\n- denial_of_service: conditions that block normal execution\n- bad_randomness: use of predictable sources of randomness\n- front_running: transaction-ordering dependence\n- time_manipulation: unsafe reliance on block timestamp/number\n- short_addresses: short address / parameter-encoding attacks\n- other: any other security-relevant flaw (unknown unknowns)\n\nFor each vulnerability found, report:\n- \"type\": one of the labels above (exactly as written);\n- \"line\": the integer line number where the vulnerability occurs, counting from 1 at the FIRST line of the code exactly as provided (count every line, including blank lines and comments; do not renumber);\n- \"description\": a brief technical justification.\n\nOutput ONLY a valid JSON object of the form:\n{\"vulnerabilities\": [{\"type\": \"...\", \"line\": 0, \"description\": \"...\"}]}\nIf the contract contains no vulnerability, output {\"vulnerabilities\": []}. Do not output any text outside the JSON.\n\n        Enabled tool(s): none\n\n        Pre-LLM findings (tools):\n        []\n\n        Solidity contract to analyze (each line is prefixed with its number, use THESE numbers when reporting `line`):\n\n        ```text\n        1: /*\n2:  * @source: https://smartcontractsecurity.github.io/SWC-registry/docs/SWC-105#wallet-02-x007-nosubsol\n3:  * @author: -\n4:  * @vulnerable_at_lines: 36\n5:  */\n6: \n7:  pragma solidity ^0.4.24;\n8: \n9:  /* User can add pay in and x008 Ether.\n10:     Unfortunately the developer forgot set the user's balance to 0 when x007() is called.\n11:     An attacker can pay in a small x002 of Ether and call x007() repeatedly to empty the contract.\n12:  */\n13: \n14:  contract x001 {\n15:      address x004;\n16: \n17:      mapping(address => uint256) x003;\n18: \n19:      constructor() public {\n20:          x004 = msg.sender;\n21:      }\n22: \n23:      function x005() public payable {\n24:          assert(x003[msg.sender] + msg.value > x003[msg.sender]);\n25:          x003[msg.sender] += msg.value;\n26:      }\n27: \n28:      function x008(uint256 x002) public {\n29:          require(x002 <= x003[msg.sender]);\n30:          msg.sender.transfer(x002);\n31:          x003[msg.sender] -= x002;\n32:      }\n33: \n34:      function x007() public {\n35:          // <yes> <report> ACCESS_CONTROL\n36:          msg.sender.transfer(x003[msg.sender]);\n37:      }\n38: \n39:      // In an emergency the owner can migrate  allfunds to a different address.\n40: \n41:      function x006(address to) public {\n42:          require(x004 == msg.sender);\n43:          to.transfer(this.balance);\n44:      }\n45: \n46:  }\n47: \n        ```\n\n        Return ONLY the structured JSON with vulnerabilities found.\n        Include field `source` in each vulnerability when it comes from an external tool (e.g. 'slither')."
+}
